@@ -10,6 +10,7 @@ import {
   Heart,
   MapPin,
   MessageCircle,
+  Instagram,
   PartyPopper,
   Palette,
   Phone,
@@ -419,10 +420,19 @@ function Gallery() {
           <p className="text-sm font-semibold text-plum">
             عايزة تشوفي فيديوهات وصور أكتر لكل حفلة؟
             <span className="mt-1 block text-[0.75rem] font-normal text-muted-foreground">
-              تابعينا على صفحتنا وجروبنا على فيسبوك.
+              تابعينا على انستجرام وصفحتنا وجروبنا على فيسبوك.
             </span>
           </p>
           <div className="flex gap-2">
+            <a
+              href={site.social.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 rounded-full bg-gold px-4 py-2.5 text-xs font-bold text-plum"
+            >
+              <Instagram className="size-3.5" />
+              انستجرام
+            </a>
             <a
               href={site.social.facebookPage}
               target="_blank"
