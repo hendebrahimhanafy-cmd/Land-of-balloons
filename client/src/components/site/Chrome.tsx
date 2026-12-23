@@ -2,13 +2,18 @@ import { useEffect, useState } from "react";
 import { Facebook, Instagram, Menu, MessageCircle, Phone, Users, X } from "lucide-react";
 import { site } from "@/data/site";
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo({ compact = false, large = false }: { compact?: boolean; large?: boolean }) {
+  const box = large ? "h-[4.5rem] w-[4.5rem]" : "h-12 w-12";
   return (
     <a href="#top" className="flex items-center gap-2.5" aria-label={`${site.brandEn} — الرئيسية`}>
       {site.logoUrl ? (
-        <img src={site.logoUrl} alt={site.brandEn} className="h-11 w-11 rounded-full object-cover" />
+        <img
+          src={site.logoUrl}
+          alt={`${site.brandEn} — ${site.brandAr}`}
+          className={`${box} shrink-0 rounded-full object-cover shadow-sm ring-1 ring-black/5`}
+        />
       ) : (
-        <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#6B3F6F] via-[#8E5E93] to-[#C9A46A] shadow-sm">
+        <span className={`relative grid ${box} shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#6B3F6F] via-[#8E5E93] to-[#C9A46A] shadow-sm`}>
           <svg viewBox="0 0 40 40" className="size-7" aria-hidden="true">
             <ellipse cx="15" cy="15" rx="6.4" ry="7.6" fill="#fff" opacity="0.95" />
             <ellipse cx="25" cy="12" rx="5.2" ry="6.2" fill="#F3E3F5" opacity="0.9" />
@@ -137,8 +142,8 @@ export function Footer() {
       <div className="container relative py-14">
         <div className="grid gap-10 md:grid-cols-[1.3fr_0.8fr_1fr]">
           <div>
-            <div className="rounded-2xl bg-white/95 px-3 py-2.5 w-fit">
-              <Logo />
+            <div className="w-fit rounded-3xl bg-cream/95 px-3.5 py-3 shadow-lg">
+              <Logo large />
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/75">
               {site.tagline}. بنصمم وننفذ ديكورات أعياد الميلاد والأفراح والخطوبة والبيبي شاور وإيفنتات الشركات —

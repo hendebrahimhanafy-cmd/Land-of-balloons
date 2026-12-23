@@ -7,7 +7,7 @@ export const site = {
   brandAr: "أرض البالونات",
   tagline: "بنحوّل أي مناسبة لحكاية",
   /** حطي مسار اللوجو هنا بعد رفعه، مثال: "/images/logo.png" — لو فاضي هيظهر شعار البالونات المرسوم */
-  logoUrl: "",
+  logoUrl: "/images/logo-icon.png",
   phoneDisplay: "0100 853 3232",
   phoneIntl: "201008533232",
   whatsappDisplay: "0122 237 7567",
