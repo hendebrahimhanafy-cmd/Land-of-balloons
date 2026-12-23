@@ -18,7 +18,7 @@ export const site = {
   social: {
     facebookPage: "https://www.facebook.com/share/1CeFbTwYWG/",
     facebookGroup: "https://www.facebook.com/share/g/1ESP2rh2BN/",
-    instagram: "https://www.instagram.com/", // TODO: لينك انستجرام
+    instagram: "https://www.instagram.com/land.of.balloons",
     tiktok: "https://www.tiktok.com/", // TODO: لينك تيك توك
   },
 };

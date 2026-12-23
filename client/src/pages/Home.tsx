@@ -662,6 +662,14 @@ function Contact() {
                 >
                   جروب الفيسبوك
                 </a>
+                <a
+                  href={site.social.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-white/10 px-3.5 py-2 text-[0.7rem] font-semibold hover:bg-white/20"
+                >
+                  انستجرام
+                </a>
               </div>
             </div>
 
