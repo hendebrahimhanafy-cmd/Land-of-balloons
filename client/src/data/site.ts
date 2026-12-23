@@ -33,13 +33,13 @@ export type EventType = {
 };
 
 export const eventTypes: EventType[] = [
-  { id: "birthday", label: "عيد ميلاد", emoji: "🎂", base: 5500, note: "بالونات + خلفية + ترابيزة تورتة" },
-  { id: "wedding", label: "فرح", emoji: "💍", base: 26000, note: "مسرح + مدخل عروسة + طاولات" },
-  { id: "engagement", label: "خطوبة / كتب كتاب", emoji: "💐", base: 11000, note: "كوشة + ورود + إضاءة" },
-  { id: "babyshower", label: "بيبي شاور", emoji: "🍼", base: 7000, note: "بالونات باستيل + ديسك تورتة" },
-  { id: "graduation", label: "تخرج", emoji: "🎓", base: 6000, note: "بالونات + أرقام + ترابيزة" },
-  { id: "corporate", label: "إيفنت شركة", emoji: "🏢", base: 14000, note: "استيج + براندنج + إضاءة" },
-  { id: "other", label: "مناسبة تانية", emoji: "✨", base: 6000, note: "احكيلنا الفكرة وإحنا ننفذها" },
+  { id: "birthday", label: "عيد ميلاد", emoji: "🎂", base: 1400, note: "بالونات + خلفية + ترابيزة تورتة" },
+  { id: "wedding", label: "فرح", emoji: "💍", base: 6500, note: "مسرح + مدخل عروسة + طاولات" },
+  { id: "engagement", label: "خطوبة / كتب كتاب", emoji: "💐", base: 2200, note: "كوشة + ورود + إضاءة" },
+  { id: "babyshower", label: "سبوع / بيبي شاور", emoji: "🍼", base: 1000, note: "بالونات باستيل + ديسك تورتة" },
+  { id: "graduation", label: "تخرج", emoji: "🎓", base: 1300, note: "بالونات + أرقام + ترابيزة" },
+  { id: "corporate", label: "إيفنت شركة", emoji: "🏢", base: 4000, note: "استيج + براندنج + إضاءة" },
+  { id: "other", label: "مناسبة تانية", emoji: "✨", base: 1500, note: "احكيلنا الفكرة وإحنا ننفذها" },
 ];
 
 export type DecorStyle = {
@@ -76,30 +76,60 @@ export const palettes: Palette[] = [
   { id: "teal", label: "تركواز ومينت", colors: ["#2E8B8B", "#BFE3D8", "#F6F1E7"] },
 ];
 
+/** طرق التسليم — من خطة الإطلاق: تنفيذ كامل / تصميم وإشراف / ملف تصميم */
+export type DeliveryMode = { id: string; label: string; desc: string; multiplier: number };
+
+export const deliveryModes: DeliveryMode[] = [
+  { id: "full", label: "تنفيذ كامل", desc: "إحنا بنجيب كل حاجة وننفذ في المكان", multiplier: 1 },
+  { id: "supervision", label: "تصميم + إشراف", desc: "بنصمم ونجهز العناصر ونشرف على التنفيذ", multiplier: 0.45 },
+  { id: "file", label: "ملف التصميم فقط", desc: "ملف ألوان وعناصر وخطة تنفيذ تنفذيها بنفسك", multiplier: 0.25 },
+];
+
+/** 6 أمثلة جاهزة بأسعارها — زر «عايزة زي ده» */
+export type ReadyDesign = {
+  id: string;
+  title: string;
+  eventId: string;
+  styleId: string;
+  paletteId: string;
+  guests: number;
+  packageId: string;
+  addons: string[];
+};
+
+export const readyDesigns: ReadyDesign[] = [
+  { id: "r1", title: "عيد ميلاد بنت — ليلكي", eventId: "birthday", styleId: "romantic", paletteId: "lilac", guests: 25, packageId: "basic", addons: ["cake"] },
+  { id: "r2", title: "سبوع بيبي — باستيل", eventId: "babyshower", styleId: "classic", paletteId: "lilac", guests: 20, packageId: "basic", addons: ["cake", "balloons"] },
+  { id: "r3", title: "خطوبة في البيت — وردي", eventId: "engagement", styleId: "romantic", paletteId: "rose", guests: 30, packageId: "premium", addons: ["flowers", "led"] },
+  { id: "r4", title: "عيد ميلاد ولد — كاندي", eventId: "birthday", styleId: "kids", paletteId: "candy", guests: 20, packageId: "premium", addons: ["cake", "gifts"] },
+  { id: "r5", title: "تخرج — كحلي وذهبي", eventId: "graduation", styleId: "modern", paletteId: "navy", guests: 40, packageId: "premium", addons: ["photo", "led"] },
+  { id: "r6", title: "فرح صغير — برقوقي فاخر", eventId: "wedding", styleId: "luxe", paletteId: "plum", guests: 80, packageId: "luxe", addons: ["flowers", "dj", "photo"] },
+];
+
 export const packages = [
   {
     id: "basic",
     label: "باقة أساسية",
-    multiplier: 1,
-    price: "من 5,500 ج.م",
-    desc: "مناسبة لجو البيت أو مكان صغير",
+    multiplier: 0.9,
+    price: "من 900 ج.م",
+    desc: "لديكور بسيط في البيت أو ركن صغير",
     items: ["خلفية ديكور + بالون أرش", "ترابيزة تورتة مزينة", "إضاءة دافية بسيطة", "تركيب وفك في نفس اليوم"],
   },
   {
     id: "premium",
     label: "باقة مميزة",
-    multiplier: 1.55,
-    price: "من 11,000 ج.م",
-    desc: "الأكثر طلبًا لحفلات أعياد الميلاد والخطوبة",
+    multiplier: 1.5,
+    price: "من 1,500 ج.م",
+    desc: "الأكثر طلبًا لأعياد الميلاد والخطوبة",
     items: ["ديكور كامل للركن أو الكوشة", "ورود طبيعية أو صناعية فاخرة", "بالونات أورجانيك + أرقام/أسماء", "إضاءة LED + سبوتات", "تصوير فوتوغرافي ساعة"],
     featured: true,
   },
   {
     id: "luxe",
     label: "باقة فاخرة",
-    multiplier: 2.3,
-    price: "من 22,000 ج.م",
-    desc: "للأفراح والمناسبات الكبيرة",
+    multiplier: 2.4,
+    price: "من 2,400 ج.م",
+    desc: "للمناسبات الكبيرة والأفراح",
     items: ["تصميم 3D قبل التنفيذ", "مسرح/كوشة كاملة + مدخل", "تنسيق طاولات وكراسي", "فريق تنفيذ كامل ومسؤول موقع", "إضاءة مسرحية ونجف", "تنسيق مع القاعة والمطبخ"],
   },
 ];
@@ -107,18 +137,18 @@ export const packages = [
 export type AddOn = { id: string; label: string; price: number; perGuest?: boolean; emoji: string };
 
 export const addOns: AddOn[] = [
-  { id: "cake", label: "تورتة مناسبة", price: 1400, emoji: "🎂" },
-  { id: "photo", label: "تصوير فوتوغرافي", price: 2500, emoji: "📸" },
-  { id: "video", label: "فيديو ريلز", price: 3200, emoji: "🎥" },
-  { id: "dj", label: "دي جي وصوتيات", price: 3000, emoji: "🎧" },
-  { id: "led", label: "إضاءة LED ملونة", price: 1600, emoji: "💡" },
-  { id: "flowers", label: "حوطة ورود طبيعية", price: 2200, emoji: "🌷" },
-  { id: "catering", label: "ضيافة وبوفيه", price: 220, perGuest: true, emoji: "🍽️" },
-  { id: "fountain", label: "نافورة شوكولاتة", price: 1900, emoji: "🍫" },
-  { id: "fireworks", label: "ألعاب نارية باردة", price: 2100, emoji: "🎆" },
-  { id: "gifts", label: "توزيعات للضيوف", price: 35, perGuest: true, emoji: "🎁" },
-  { id: "host", label: "موديريتور للحفلة", price: 2800, emoji: "🎤" },
-  { id: "balloons", label: "بالونات هيليوم إضافية", price: 900, emoji: "🎈" },
+  { id: "cake", label: "تورتة مناسبة", price: 700, emoji: "🎂" },
+  { id: "photo", label: "تصوير فوتوغرافي", price: 900, emoji: "📸" },
+  { id: "video", label: "فيديو ريلز", price: 1200, emoji: "🎥" },
+  { id: "dj", label: "دي جي وصوتيات", price: 1200, emoji: "🎧" },
+  { id: "led", label: "إضاءة LED ملونة", price: 600, emoji: "💡" },
+  { id: "flowers", label: "حوطة ورود طبيعية", price: 900, emoji: "🌷" },
+  { id: "catering", label: "ضيافة وبوفيه", price: 120, perGuest: true, emoji: "🍽️" },
+  { id: "fountain", label: "نافورة شوكولاتة", price: 900, emoji: "🍫" },
+  { id: "fireworks", label: "ألعاب نارية باردة", price: 800, emoji: "🎆" },
+  { id: "gifts", label: "توزيعات للضيوف", price: 20, perGuest: true, emoji: "🎁" },
+  { id: "host", label: "موديريتور للحفلة", price: 1000, emoji: "🎤" },
+  { id: "balloons", label: "بالونات هيليوم إضافية", price: 400, emoji: "🎈" },
 ];
 
 export const galleryItems = [

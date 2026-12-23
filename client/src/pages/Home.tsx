@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import Customizer from "@/components/site/Customizer";
 import { Footer, Header } from "@/components/site/Chrome";
 import {
+  deliveryModes,
   eventTypes,
   faqs,
   galleryFilters,
@@ -56,6 +57,7 @@ const steps = [
 export default function Home() {
   return (
     <div id="top" className="min-h-screen bg-cream">
+      <PromoBar />
       <Header />
       <main>
         <Hero />
@@ -72,6 +74,32 @@ export default function Home() {
       </main>
       <Footer />
       <FloatingWhatsApp />
+    </div>
+  );
+}
+
+function PromoBar() {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
+  return (
+    <div className="relative bg-plum text-cream">
+      <div className="container flex items-center justify-center gap-3 py-2 text-center text-[0.72rem] font-semibold sm:text-[0.78rem]">
+        <Sparkles className="hidden size-3.5 shrink-0 text-gold sm:block" />
+        <p>
+          عرض الإطلاق: أول 5 حجوزات من الموقع — <span className="text-gold">خصم 10%</span> + اسم مجسم هدية
+        </p>
+        <a href="#design" className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[0.68rem] hover:bg-white/25">
+          ابدأي
+        </a>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label="إغلاق العرض"
+          className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-cream/70 hover:text-white"
+        >
+          ✕
+        </button>
+      </div>
     </div>
   );
 }
@@ -120,7 +148,11 @@ function Hero() {
             </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.75rem] font-semibold text-foreground/60">
+          <p className="mt-3 text-[0.78rem] font-semibold text-primary">
+            عيد ميلاد، سبوع، خطوبة في البيت — من 900 ج.م
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.75rem] font-semibold text-foreground/60">
             <span className="flex items-center gap-1.5">
               <Star className="size-3.5 fill-[#C9A46A] text-[#C9A46A]" /> 4.9 من 5 تقييم
             </span>
@@ -462,6 +494,24 @@ function Packages() {
               </a>
             </article>
           ))}
+        </div>
+
+        <div className="mt-6 rounded-3xl border border-primary/15 bg-white/70 p-5">
+          <h3 className="text-center text-sm font-bold text-plum">3 طرق للاستفادة من التصميم</h3>
+          <p className="mx-auto mt-1 max-w-lg text-center text-[0.72rem] text-muted-foreground">
+            مش لازم تنفيذ كامل — تقدري تاخدي التصميم بس وتنفذيه بنفسك، أو نجهزه ونشرف عليه.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {deliveryModes.map(d => (
+              <div key={d.id} className="rounded-2xl border border-border/70 bg-white px-4 py-3.5 text-center">
+                <p className="text-xs font-bold text-plum">{d.label}</p>
+                <p className="mt-1 text-[0.68rem] leading-relaxed text-muted-foreground">{d.desc}</p>
+                <p className="mt-2 text-[0.68rem] font-bold text-primary">
+                  {d.id === "full" ? "السعر الأساسي" : d.id === "supervision" ? "حوالي 45% من سعر التنفيذ" : "حوالي 25% من سعر التنفيذ"}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
