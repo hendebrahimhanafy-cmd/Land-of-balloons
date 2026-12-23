@@ -150,7 +150,7 @@ function Hero() {
           </div>
 
           <p className="mt-3 text-[0.78rem] font-semibold text-primary">
-            عيد ميلاد، سبوع، خطوبة في البيت — من 900 ج.م
+            عيد ميلاد، سبوع، خطوبة في البيت — من 1,800 ج.م
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.75rem] font-semibold text-foreground/60">
