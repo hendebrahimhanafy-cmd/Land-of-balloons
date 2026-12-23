@@ -1,0 +1,174 @@
+/**
+ * بيانات الموقع المركزية — عدّلي من هنا فقط.
+ * ملاحظة: اللينكات المعلّمة بـ TODO محتاجة اللينك الحقيقي منك.
+ */
+export const site = {
+  brandEn: "Land of Balloons",
+  brandAr: "أرض البالونات",
+  tagline: "بنحوّل أي مناسبة لحكاية",
+  /** حطي مسار اللوجو هنا بعد رفعه، مثال: "/images/logo.png" — لو فاضي هيظهر شعار البالونات المرسوم */
+  logoUrl: "",
+  phoneDisplay: "0100 000 0000",
+  phoneIntl: "201000000000",
+  whatsapp: "201000000000",
+  email: "hello@landofballoons.com",
+  address: "القاهرة، مصر — بنغطي القاهرة والجيزة والإسكندرية وأي محافظة بالتنسيق",
+  workingHours: "كل يوم من 10 صباحًا حتى 10 مساءً",
+  social: {
+    facebookPage: "https://www.facebook.com/", // TODO: لينك صفحة الفيسبوك
+    facebookGroup: "https://www.facebook.com/groups/", // TODO: لينك جروب الفيسبوك
+    instagram: "https://www.instagram.com/", // TODO: لينك انستجرام
+    tiktok: "https://www.tiktok.com/", // TODO: لينك تيك توك
+  },
+};
+
+export type EventType = {
+  id: string;
+  label: string;
+  emoji: string;
+  base: number;
+  note: string;
+};
+
+export const eventTypes: EventType[] = [
+  { id: "birthday", label: "عيد ميلاد", emoji: "🎂", base: 5500, note: "بالونات + خلفية + ترابيزة تورتة" },
+  { id: "wedding", label: "فرح", emoji: "💍", base: 26000, note: "مسرح + مدخل عروسة + طاولات" },
+  { id: "engagement", label: "خطوبة / كتب كتاب", emoji: "💐", base: 11000, note: "كوشة + ورود + إضاءة" },
+  { id: "babyshower", label: "بيبي شاور", emoji: "🍼", base: 7000, note: "بالونات باستيل + ديسك تورتة" },
+  { id: "graduation", label: "تخرج", emoji: "🎓", base: 6000, note: "بالونات + أرقام + ترابيزة" },
+  { id: "corporate", label: "إيفنت شركة", emoji: "🏢", base: 14000, note: "استيج + براندنج + إضاءة" },
+  { id: "other", label: "مناسبة تانية", emoji: "✨", base: 6000, note: "احكيلنا الفكرة وإحنا ننفذها" },
+];
+
+export type DecorStyle = {
+  id: string;
+  label: string;
+  desc: string;
+  multiplier: number;
+};
+
+export const decorStyles: DecorStyle[] = [
+  { id: "classic", label: "كلاسيك", desc: "قوس ناعم ودرابيه كريمي ولمسة ذهبي", multiplier: 1 },
+  { id: "modern", label: "مودرن", desc: "خطوط هندسية وبالونات أورجانيك", multiplier: 1.1 },
+  { id: "romantic", label: "رومانسي", desc: "ورود كتير وإضاءة دافية ودرابيه", multiplier: 1.2 },
+  { id: "boho", label: "بوهيمي", desc: "بامباس وخشب وألوان ترابية", multiplier: 1.05 },
+  { id: "kids", label: "كرتوني للأطفال", desc: "ألوان مرحة وكونفيتي ونجوم", multiplier: 0.95 },
+  { id: "luxe", label: "فخم", desc: "قوسين + نجف + شمع + إضاءة مسرحية", multiplier: 1.45 },
+];
+
+export type Palette = {
+  id: string;
+  label: string;
+  colors: [string, string, string];
+};
+
+/** الألوان الثلاثة: الأساسي / الثانوي / المعدني أو المكمّل */
+export const palettes: Palette[] = [
+  { id: "mauve", label: "موف كلاسيك", colors: ["#6B3F6F", "#C9A46A", "#EFE4F1"] },
+  { id: "lilac", label: "ليلكي هادي", colors: ["#9B7FB8", "#E6D6F0", "#FBF6F1"] },
+  { id: "plum", label: "برقوقي فخم", colors: ["#4A2148", "#C9A46A", "#E8CFD8"] },
+  { id: "rose", label: "وردي رومانسي", colors: ["#C9748A", "#E9D3C3", "#C9A46A"] },
+  { id: "sage", label: "سيج بوهيمي", colors: ["#7E9478", "#D9C3A5", "#F1E8DA"] },
+  { id: "candy", label: "كاندي للأطفال", colors: ["#8C5FD1", "#F49AC1", "#FFD166"] },
+  { id: "navy", label: "كحلي وذهبي", colors: ["#1F2A4A", "#C9A46A", "#E4E7F0"] },
+  { id: "teal", label: "تركواز ومينت", colors: ["#2E8B8B", "#BFE3D8", "#F6F1E7"] },
+];
+
+export const packages = [
+  {
+    id: "basic",
+    label: "باقة أساسية",
+    multiplier: 1,
+    price: "من 5,500 ج.م",
+    desc: "مناسبة لجو البيت أو مكان صغير",
+    items: ["خلفية ديكور + بالون أرش", "ترابيزة تورتة مزينة", "إضاءة دافية بسيطة", "تركيب وفك في نفس اليوم"],
+  },
+  {
+    id: "premium",
+    label: "باقة مميزة",
+    multiplier: 1.55,
+    price: "من 11,000 ج.م",
+    desc: "الأكثر طلبًا لحفلات أعياد الميلاد والخطوبة",
+    items: ["ديكور كامل للركن أو الكوشة", "ورود طبيعية أو صناعية فاخرة", "بالونات أورجانيك + أرقام/أسماء", "إضاءة LED + سبوتات", "تصوير فوتوغرافي ساعة"],
+    featured: true,
+  },
+  {
+    id: "luxe",
+    label: "باقة فاخرة",
+    multiplier: 2.3,
+    price: "من 22,000 ج.م",
+    desc: "للأفراح والمناسبات الكبيرة",
+    items: ["تصميم 3D قبل التنفيذ", "مسرح/كوشة كاملة + مدخل", "تنسيق طاولات وكراسي", "فريق تنفيذ كامل ومسؤول موقع", "إضاءة مسرحية ونجف", "تنسيق مع القاعة والمطبخ"],
+  },
+];
+
+export type AddOn = { id: string; label: string; price: number; perGuest?: boolean; emoji: string };
+
+export const addOns: AddOn[] = [
+  { id: "cake", label: "تورتة مناسبة", price: 1400, emoji: "🎂" },
+  { id: "photo", label: "تصوير فوتوغرافي", price: 2500, emoji: "📸" },
+  { id: "video", label: "فيديو ريلز", price: 3200, emoji: "🎥" },
+  { id: "dj", label: "دي جي وصوتيات", price: 3000, emoji: "🎧" },
+  { id: "led", label: "إضاءة LED ملونة", price: 1600, emoji: "💡" },
+  { id: "flowers", label: "حوطة ورود طبيعية", price: 2200, emoji: "🌷" },
+  { id: "catering", label: "ضيافة وبوفيه", price: 220, perGuest: true, emoji: "🍽️" },
+  { id: "fountain", label: "نافورة شوكولاتة", price: 1900, emoji: "🍫" },
+  { id: "fireworks", label: "ألعاب نارية باردة", price: 2100, emoji: "🎆" },
+  { id: "gifts", label: "توزيعات للضيوف", price: 35, perGuest: true, emoji: "🎁" },
+  { id: "host", label: "موديريتور للحفلة", price: 2800, emoji: "🎤" },
+  { id: "balloons", label: "بالونات هيليوم إضافية", price: 900, emoji: "🎈" },
+];
+
+export const galleryItems = [
+  { id: 1, src: "/images/hero.webp", title: "قاعة أفراح — موف وذهبي", cat: "wedding", style: "classic" },
+  { id: 2, src: "/images/wedding.webp", title: "مسرح عروسة بدرابيه برقوقي", cat: "wedding", style: "luxe" },
+  { id: 3, src: "/images/table.webp", title: "تنسيق طاولات وورود", cat: "wedding", style: "luxe" },
+  { id: 4, src: "/images/birthday.webp", title: "عيد ميلاد — ليلكي وروز جولد", cat: "birthday", style: "romantic" },
+  { id: 5, src: "/images/engagement.webp", title: "كوشة خطوبة بإطار دائري", cat: "engagement", style: "modern" },
+  { id: 6, src: "/images/babyshower.webp", title: "بيبي شاور — باستيل", cat: "babyshower", style: "romantic" },
+  { id: 7, src: "/images/graduation.webp", title: "تخرج — بنفسجي وذهبي", cat: "graduation", style: "kids" },
+  { id: 8, src: "/images/corporate.webp", title: "إيفنت شركة — إضاءة بنفسجي", cat: "corporate", style: "modern" },
+];
+
+export const heroImage = "/images/hero.webp";
+
+export const galleryFilters = [
+  { id: "all", label: "كل الأعمال" },
+  { id: "wedding", label: "أفراح" },
+  { id: "birthday", label: "أعياد ميلاد" },
+  { id: "engagement", label: "خطوبة" },
+  { id: "babyshower", label: "بيبي شاور" },
+  { id: "graduation", label: "تخرج" },
+  { id: "corporate", label: "شركات" },
+];
+
+export const testimonials = [
+  { name: "منة ع.", event: "عيد ميلاد بنتي", text: "أجمل حاجة إنهم خلوها تختار الألوان بنفسها من الموقع، وطلع الديكور طبق اللي شافته بالظبط. البنت مكنتش مصدقة." },
+  { name: "أحمد و سارة", event: "فرح", text: "التنفيذ كان منظم جدًا والفريق محترم، والكوشة كانت أحلى من الصور اللي شفناها في المعاينة." },
+  { name: "نهى م.", event: "بيبي شاور", text: "الموف والليلكي طلعوا راقيين جدًا، والضيوف كلهم سألوا مين اللي عمل الديكور." },
+  { name: "كريم ح.", event: "إيفنت شركة", text: "احترافية في المواعيد وتنفيذ نظيف، والإضاءة غيرت شكل القاعة بالكامل." },
+];
+
+export const faqs = [
+  { q: "أقدر أختار الألوان بنفسي؟", a: "أيوه، دي أهم ميزة عندنا. من أداة «صمّم ديكورك» تختاري ستايل الديكور وتحددي الألوان الثلاثة بنفسك (أو تختاري من لوحات جاهزة)، وتشوفي معاينة حية بتتغير فورًا مع سعر تقديري، وبعدها تبعتيلنا التصميم على واتساب بضغطة." },
+  { q: "السعر التقديري اللي بيظهر نهائي؟", a: "لأ، هو تقديري بيساعدك تحطي ميزانية. بعد ما تبعتيلنا التصميم بنراجع المكان والتاريخ والتفاصيل ونبعتلك عرض سعر نهائي مكتوب." },
+  { q: "بتحتاجوا مقدم حجز؟", a: "بنحجز التاريخ بمقدم 30%، والباقي يوم التنفيذ. المقدم غير مسترد لو الإلغاء قبل أقل من 7 أيام من الموعد." },
+  { q: "بتنفذوا بره القاهرة؟", a: "أيوه، بنغطي القاهرة والجيزة والإسكندرية وبنسافر لمحافظات تانية بحساب انتقالات منفصل." },
+  { q: "بتاخدوا وقت قد إيه في التركيب؟", a: "الحفلات الصغيرة من 2 لـ 3 ساعات، والأفراح والمناسبات الكبيرة بنبدأ التركيب قبلها بيوم حسب حجم الشغل." },
+  { q: "أقدر أعدّل التصميم بعد الحجز؟", a: "أيوه، التعديلات في الألوان أو الإضافات مسموحة لحد 5 أيام قبل المناسبة بشرط توفر العناصر." },
+];
+
+export const stats = [
+  { value: "+850", label: "حفلة اتنفذت" },
+  { value: "+9", label: "سنين خبرة" },
+  { value: "4.9/5", label: "تقييم العملاء" },
+  { value: "48", label: "ساعة متوسط التجهيز" },
+];
+
+export function waLink(text: string) {
+  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+export function egp(n: number) {
+  return `${Math.round(n).toLocaleString("en-US")} ج.م`;
+}
