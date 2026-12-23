@@ -643,6 +643,10 @@ function Contact() {
                   <Clock className="mt-0.5 size-4 text-[#E4C89A]" />
                   <span className="text-cream/80">{site.workingHours}</span>
                 </li>
+                <li className="flex items-start gap-2.5">
+                  <CalendarCheck className="mt-0.5 size-4 text-[#E4C89A]" />
+                  <span className="text-cream/80">{site.leadTime}</span>
+                </li>
               </ul>
 
               <div className="mt-6 flex flex-wrap gap-2">
@@ -719,6 +723,10 @@ function Contact() {
               </button>
               <p className="mt-2.5 text-center text-[0.68rem] text-muted-foreground">
                 {sent ? "تم فتح واتساب — لو مش اتفتح، ابعتي على الرقم مباشرة." : "بالضغط على الزر هيتم فتح واتساب برسالة جاهزة."}
+              </p>
+              <p className="mt-2 flex items-start justify-center gap-1.5 rounded-xl bg-primary/5 px-3 py-2 text-center text-[0.7rem] font-semibold text-primary">
+                <CalendarCheck className="mt-0.5 size-3.5 shrink-0" />
+                {site.leadTime}
               </p>
             </form>
           </div>
