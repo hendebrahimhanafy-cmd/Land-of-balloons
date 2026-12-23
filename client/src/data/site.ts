@@ -16,7 +16,7 @@ export const site = {
   address: "القاهرة، مصر — بنغطي القاهرة والجيزة والإسكندرية وأي محافظة بالتنسيق",
   workingHours: "كل يوم من 10 صباحًا حتى 10 مساءً",
   social: {
-    facebookPage: "https://www.facebook.com/", // TODO: لينك صفحة الفيسبوك
+    facebookPage: "https://www.facebook.com/share/1CeFbTwYWG/",
     facebookGroup: "https://www.facebook.com/share/g/1ESP2rh2BN/",
     instagram: "https://www.instagram.com/", // TODO: لينك انستجرام
     tiktok: "https://www.tiktok.com/", // TODO: لينك تيك توك
