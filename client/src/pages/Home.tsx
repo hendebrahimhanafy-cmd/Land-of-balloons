@@ -622,6 +622,17 @@ function Contact() {
                   <a href={`tel:${site.phoneIntl}`} dir="ltr" className="hover:text-white">{site.phoneDisplay}</a>
                 </li>
                 <li className="flex items-start gap-2.5">
+                  <MessageCircle className="mt-0.5 size-4 text-[#E4C89A]" />
+                  <a
+                    href={`https://wa.me/${site.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white"
+                  >
+                    واتساب: <span dir="ltr">{site.whatsappDisplay}</span>
+                  </a>
+                </li>
+                <li className="flex items-start gap-2.5">
                   <MapPin className="mt-0.5 size-4 text-[#E4C89A]" />
                   <span className="text-cream/80">{site.address}</span>
                 </li>

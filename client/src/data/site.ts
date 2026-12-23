@@ -8,15 +8,16 @@ export const site = {
   tagline: "بنحوّل أي مناسبة لحكاية",
   /** حطي مسار اللوجو هنا بعد رفعه، مثال: "/images/logo.png" — لو فاضي هيظهر شعار البالونات المرسوم */
   logoUrl: "",
-  phoneDisplay: "0100 000 0000",
-  phoneIntl: "201000000000",
-  whatsapp: "201000000000",
+  phoneDisplay: "0100 853 3232",
+  phoneIntl: "201008533232",
+  whatsappDisplay: "0122 237 7567",
+  whatsapp: "201222377567",
   email: "hello@landofballoons.com",
   address: "القاهرة، مصر — بنغطي القاهرة والجيزة والإسكندرية وأي محافظة بالتنسيق",
   workingHours: "كل يوم من 10 صباحًا حتى 10 مساءً",
   social: {
     facebookPage: "https://www.facebook.com/", // TODO: لينك صفحة الفيسبوك
-    facebookGroup: "https://www.facebook.com/groups/", // TODO: لينك جروب الفيسبوك
+    facebookGroup: "https://www.facebook.com/share/g/1ESP2rh2BN/",
     instagram: "https://www.instagram.com/", // TODO: لينك انستجرام
     tiktok: "https://www.tiktok.com/", // TODO: لينك تيك توك
   },

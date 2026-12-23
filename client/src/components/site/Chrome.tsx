@@ -207,7 +207,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-white"
                 >
-                  واتساب — رد سريع
+                  واتساب: <span dir="ltr">{site.whatsappDisplay}</span>
                 </a>
               </li>
               <li className="leading-relaxed">{site.address}</li>
