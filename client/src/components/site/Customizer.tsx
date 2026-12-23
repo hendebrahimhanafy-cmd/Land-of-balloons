@@ -20,12 +20,14 @@ function computeTotal(args: {
   eventBase: number;
   styleMul: number;
   packMul: number;
+  packFloor?: number;
   deliveryMul: number;
   guests: number;
   addonIds: string[];
   withAddons: boolean;
 }) {
-  const base = args.eventBase * args.styleMul * args.packMul * args.deliveryMul;
+  const base =
+    Math.max(args.eventBase * args.styleMul * args.packMul, args.packFloor ?? 0) * args.deliveryMul;
   const guestsExtra = args.withAddons ? Math.max(0, args.guests - 20) * 60 : 0;
   const addonsTotal = args.withAddons
     ? addOns
@@ -68,6 +70,7 @@ export default function Customizer() {
         eventBase: event.base,
         styleMul: style.multiplier,
         packMul: pack.multiplier,
+        packFloor: pack.floor,
         deliveryMul: delivery.multiplier,
         guests,
         addonIds: selectedAddOns,
@@ -124,6 +127,7 @@ export default function Customizer() {
       eventBase: ev.base,
       styleMul: st.multiplier,
       packMul: pk.multiplier,
+      packFloor: pk.floor,
       deliveryMul: 1,
       guests: p.guests,
       addonIds: p.addons,

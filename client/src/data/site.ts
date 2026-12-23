@@ -33,13 +33,13 @@ export type EventType = {
 };
 
 export const eventTypes: EventType[] = [
-  { id: "birthday", label: "عيد ميلاد", emoji: "🎂", base: 1800, note: "بالونات + خلفية + ترابيزة تورتة" },
-  { id: "wedding", label: "فرح", emoji: "💍", base: 7500, note: "مسرح + مدخل عروسة + طاولات" },
-  { id: "engagement", label: "خطوبة / كتب كتاب", emoji: "💐", base: 3200, note: "كوشة + ورود + إضاءة" },
-  { id: "babyshower", label: "سبوع / بيبي شاور", emoji: "🍼", base: 1600, note: "بالونات باستيل + ديسك تورتة" },
-  { id: "graduation", label: "تخرج", emoji: "🎓", base: 2000, note: "بالونات + أرقام + ترابيزة" },
-  { id: "corporate", label: "إيفنت شركة", emoji: "🏢", base: 5500, note: "استيج + براندنج + إضاءة" },
-  { id: "other", label: "مناسبة تانية", emoji: "✨", base: 2200, note: "احكيلنا الفكرة وإحنا ننفذها" },
+  { id: "birthday", label: "عيد ميلاد", emoji: "🎂", base: 1600, note: "بالونات + خلفية + ترابيزة تورتة" },
+  { id: "wedding", label: "فرح", emoji: "💍", base: 6000, note: "مسرح + مدخل عروسة + طاولات" },
+  { id: "engagement", label: "خطوبة / كتب كتاب", emoji: "💐", base: 2400, note: "كوشة + ورود + إضاءة" },
+  { id: "babyshower", label: "سبوع / بيبي شاور", emoji: "🍼", base: 1300, note: "بالونات باستيل + ديسك تورتة" },
+  { id: "graduation", label: "تخرج", emoji: "🎓", base: 1500, note: "بالونات + أرقام + ترابيزة" },
+  { id: "corporate", label: "إيفنت شركة", emoji: "🏢", base: 4500, note: "استيج + براندنج + إضاءة" },
+  { id: "other", label: "مناسبة تانية", emoji: "✨", base: 1800, note: "احكيلنا الفكرة وإحنا ننفذها" },
 ];
 
 export type DecorStyle = {
@@ -106,31 +106,43 @@ export const readyDesigns: ReadyDesign[] = [
   { id: "r6", title: "فرح صغير — برقوقي فاخر", eventId: "wedding", styleId: "luxe", paletteId: "plum", guests: 80, packageId: "luxe", addons: ["flowers", "dj", "photo"] },
 ];
 
-export const packages = [
+export type Package = {
+  id: string;
+  label: string;
+  multiplier: number;
+  price: string;
+  desc: string;
+  items: string[];
+  featured?: boolean;
+  floor?: number;
+};
+
+export const packages: Package[] = [
   {
     id: "basic",
     label: "باقة أساسية",
     multiplier: 1,
-    price: "من 1,800 ج.م",
+    price: "من 1,200 ج.م",
     desc: "لديكور بسيط في البيت أو ركن صغير",
-    items: ["خلفية ديكور + بالون أرش", "ترابيزة تورتة + إضاءة دافية", "تركيب وفك في نفس اليوم"],
+    items: ["خلفية ديكور + بالون أرش", "ترابيزة تورتة مزينة", "إضاءة دافية بسيطة", "تركيب وفك في نفس اليوم"],
   },
   {
     id: "premium",
     label: "باقة مميزة",
-    multiplier: 1.9,
-    price: "من 3,500 ج.م",
+    multiplier: 1.6,
+    price: "من 2,000 ج.م",
     desc: "الأكثر طلبًا لأعياد الميلاد والخطوبة",
-    items: ["ديكور كامل للركن أو الكوشة", "بالونات أورجانيك + أرقام/أسماء + ورود", "إضاءة LED وسبوتات"],
+    items: ["ديكور كامل للركن أو الكوشة", "ورود طبيعية أو صناعية فاخرة", "بالونات أورجانيك + أرقام/أسماء", "إضاءة LED + سبوتات", "تصوير فوتوغرافي ساعة"],
     featured: true,
   },
   {
     id: "luxe",
     label: "باقة فاخرة",
-    multiplier: 5.6,
+    multiplier: 2.6,
     price: "من 10,000 ج.م",
     desc: "للمناسبات الكبيرة والأفراح",
-    items: ["تصميم 3D قبل التنفيذ", "مسرح/كوشة كاملة + مدخل + تنسيق طاولات", "فريق تنفيذ كامل وإضاءة مسرحية"],
+    items: ["تصميم 3D قبل التنفيذ", "مسرح/كوشة كاملة + مدخل", "تنسيق طاولات وكراسي", "فريق تنفيذ كامل ومسؤول موقع", "إضاءة مسرحية ونجف", "تنسيق مع القاعة والمطبخ"],
+    floor: 10000,
   },
 ];
 
