@@ -130,6 +130,9 @@ function Hero() {
             <span className="flex items-center gap-1.5">
               <Camera className="size-3.5 text-primary" /> تصوير احترافي
             </span>
+            <span className="flex items-center gap-1.5">
+              <MapPin className="size-3.5 text-primary" /> التنفيذ حاليًا في إسكندرية
+            </span>
           </div>
         </div>
 
@@ -681,7 +684,7 @@ function Contact() {
                   <input type="date" value={form.date} onChange={update("date")} className="input" />
                 </Field>
                 <Field label="المكان">
-                  <input value={form.place} onChange={update("place")} placeholder="قاعة / فيلا / بيت" className="input" />
+                  <input value={form.place} onChange={update("place")} placeholder="المنطقة / القاعة في إسكندرية" className="input" />
                 </Field>
                 <Field label="عدد الضيوف">
                   <input value={form.guests} onChange={update("guests")} inputMode="numeric" className="input" />
