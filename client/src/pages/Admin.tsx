@@ -285,6 +285,22 @@ export default function Admin() {
           <p className="mb-2 text-[0.72rem] leading-relaxed text-muted-foreground">
             عشان الصفحة تقدر تحفظ على GitHub. المفتاح بيتخزن على جهازك بس، ومش بيتبعت لأي حد تاني.
           </p>
+          <ol className="mb-3 list-decimal space-y-1 ps-5 text-[0.72rem] leading-relaxed text-plum">
+            <li>
+              افتحي{" "}
+              <a
+                href="https://github.com/settings/tokens/new?scopes=repo&description=Land%20of%20Balloons%20Admin"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-primary underline"
+              >
+                اللينك ده
+              </a>{" "}
+              (الصلاحيات متحددة جاهزة).
+            </li>
+            <li>انزلي لآخر الصفحة ودوسي الزرار الأخضر <b>Generate token</b>.</li>
+            <li>انسخي المفتاح اللي هيظهر (بيبدأ بـ ghp_) والصقيه تحت.</li>
+          </ol>
           <input
             className="input w-full"
             placeholder="github_pat_..."
