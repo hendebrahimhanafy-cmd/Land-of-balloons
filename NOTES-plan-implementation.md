@@ -27,3 +27,10 @@
 - فرع `main` = الكود المصدري، فرع `gh-pages` = النسخة المبنية (base = ./).
 - البناء للنشر: `VITE_BASE=./ pnpm build:static` ثم رفع محتوى `dist/public` على `gh-pages`.
 - GitHub Pages لسه محتاج تفعيل يدوي من Settings → Pages → Branch: gh-pages (صلاحية pages:write مش متاحة للربط).
+
+## صفحة الإدارة (ديسمبر 2026)
+- الرابط: https://landofballoons.surge.sh/#/admin (وأيضًا https://hendebrahimhanafy-cmd.github.io/Land-of-balloons/#/admin)
+- تقرأ وتكتب ملف `client/src/data/site-config.json` في ريبو GitHub عبر Contents API.
+- تحتاج GitHub token (scope repo) يُخزَّن في localStorage باسم `lob_gh_token`؛ يمكن تمريره مرة واحدة عبر `#/admin?t=TOKEN` ثم يُمسح من الرابط.
+- الأسعار المعروضة: packages.price + floor، eventBases، addOns، offers (تظهر في قسم «العروض والخصومات» + الشريط العلوي).
+- البناء: GitHub Actions (deploy.yml) يبني بـ VITE_BASE=./ ويرفع gh-pages؛ Surge يُبنى بـ VITE_BASE=/ ويُرفع يدويًا.
