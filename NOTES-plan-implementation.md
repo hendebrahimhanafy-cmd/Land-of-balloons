@@ -34,3 +34,9 @@
 - تحتاج GitHub token (scope repo) يُخزَّن في localStorage باسم `lob_gh_token`؛ يمكن تمريره مرة واحدة عبر `#/admin?t=TOKEN` ثم يُمسح من الرابط.
 - الأسعار المعروضة: packages.price + floor، eventBases، addOns، offers (تظهر في قسم «العروض والخصومات» + الشريط العلوي).
 - البناء: GitHub Actions (deploy.yml) يبني بـ VITE_BASE=./ ويرفع gh-pages؛ Surge يُبنى بـ VITE_BASE=/ ويُرفع يدويًا.
+
+## أداة التخصيص — تحديث ديسمبر 2026
+- الألوان: مصفوفة مفتوحة لحد 6 ألوان (mix من أي بلتات + color picker + مسح). لا يوجد paletteId/useCustom.
+- DecorationPreview props: styleId, colors[], label, backdrop(arch|panel|round|organic|none), layout(full|half|wall|columns|floor), hasLights, hasFlowers, hasCake, hasFoil, hasDrapes, hasChairs, hasCarpet, hasStringLights, hasColoredLights, hasCandles, hasNeon.
+- ترتيب الطبقات: خلفية → ستائر → بوكيه → بانل → بالونات → الاسم → تورتة/شموع → معدني → ورود → فينيت/حبيبات.
+- خطوات الأداة: 1 مناسبة، 2 ستايل، 3 ألوان، 4 تنسيق وإضاءة، 5 تسليم، 6 تفاصيل وميزانية.
