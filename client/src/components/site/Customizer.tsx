@@ -41,9 +41,7 @@ function computeTotal(args: {
 export default function Customizer() {
   const [eventId, setEventId] = useState("birthday");
   const [styleId, setStyleId] = useState("classic");
-  const [paletteId, setPaletteId] = useState("mauve");
-  const [custom, setCustom] = useState<[string, string, string]>(["#6B3F6F", "#C9A46A", "#EFE4F1"]);
-  const [useCustom, setUseCustom] = useState(false);
+  const [colors, setColors] = useState<string[]>(["#6B3F6F", "#C9A46A", "#EFE4F1", "#D9A3B0"]);
   const [guests, setGuests] = useState(30);
   const [packageId, setPackageId] = useState<PackageId>("premium");
   const [deliveryId, setDeliveryId] = useState("full");
@@ -59,8 +57,8 @@ export default function Customizer() {
   const style = decorStyles.find(s => s.id === styleId) ?? decorStyles[0];
   const pack = packages.find(p => p.id === packageId) ?? packages[1];
   const delivery = deliveryModes.find(d => d.id === deliveryId) ?? deliveryModes[0];
-  const activePalette = palettes.find(p => p.id === paletteId) ?? palettes[0];
-  const colors: [string, string, string] = useCustom ? custom : activePalette.colors;
+  const MAX_COLORS = 6;
+  const activePaletteIds = palettes.filter(p => p.colors.every(c => colors.includes(c))).map(p => p.id);
 
   const chosenAddOns = addOns.filter(a => selectedAddOns.includes(a.id));
   const isFullService = deliveryId === "full";
@@ -109,8 +107,7 @@ export default function Customizer() {
     if (!p) return;
     setEventId(p.eventId);
     setStyleId(p.styleId);
-    setPaletteId(p.paletteId);
-    setUseCustom(false);
+    setColors((palettes.find(x => x.id === p.paletteId) ?? palettes[0]).colors);
     setGuests(p.guests);
     setPackageId(p.packageId as PackageId);
     setSelectedAddOns(p.addons);
@@ -185,7 +182,7 @@ export default function Customizer() {
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
       ctx.font = '600 64px "El Messiri", "Tajawal", serif';
-      ctx.shadowColor = colors[1];
+      ctx.shadowColor = colors[1] ?? colors[0];
       ctx.shadowBlur = 22;
       ctx.fillText(event.label, W / 2, sceneH * (352 / 620));
       ctx.restore();
@@ -453,67 +450,128 @@ export default function Customizer() {
         </Block>
 
         <Block step="3" title="الألوان اللي بتحبيها" icon={<PaletteIcon className="size-4" />}>
+          <p className="mb-3 text-[0.72rem] leading-relaxed text-muted-foreground">
+            ابدئي ببلتة جاهزة، أو امزجي ألوان من أكتر من بلتة، أو حدّدي أي لون بنفسك — الألوان مفتوحة على بعضها.
+          </p>
+
           <div className="grid grid-cols-2 gap-2">
-            {palettes.map(p => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  setPaletteId(p.id);
-                  setUseCustom(false);
-                  setActivePreset(null);
-                }}
-                className={`flex items-center gap-2 rounded-2xl border p-2.5 text-start transition ${
-                  !useCustom && paletteId === p.id
-                    ? "border-primary bg-primary/5 shadow-sm"
-                    : "border-border bg-white hover:border-primary/40"
-                }`}
-              >
-                <span className="flex shrink-0">
-                  {p.colors.map((c, i) => (
-                    <span
-                      key={c}
-                      className="size-5 rounded-full ring-2 ring-white"
-                      style={{ backgroundColor: c, marginInlineStart: i === 0 ? 0 : -8 }}
-                    />
-                  ))}
-                </span>
-                <span className="text-[0.72rem] font-semibold leading-tight">{p.label}</span>
-              </button>
-            ))}
+            {palettes.map(p => {
+              const active = activePaletteIds.includes(p.id);
+              return (
+                <div
+                  key={p.id}
+                  className={`rounded-2xl border p-2.5 transition ${
+                    active ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-white"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setColors(p.colors);
+                      setActivePreset(null);
+                    }}
+                    className="flex w-full items-center gap-2 text-start"
+                  >
+                    <span className="flex shrink-0">
+                      {p.colors.map((c, i) => (
+                        <span
+                          key={c}
+                          className="size-5 rounded-full ring-2 ring-white"
+                          style={{ backgroundColor: c, marginInlineStart: i === 0 ? 0 : -8 }}
+                        />
+                      ))}
+                    </span>
+                    <span className="text-[0.72rem] font-semibold leading-tight">{p.label}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setColors(prev => Array.from(new Set([...prev, ...p.colors])).slice(0, MAX_COLORS));
+                      setActivePreset(null);
+                    }}
+                    className="mt-1.5 text-[0.62rem] font-bold text-primary/80 hover:text-primary"
+                  >
+                    + ضيفي ألوانها للمزيج
+                  </button>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="mt-3 rounded-2xl border border-dashed border-primary/25 bg-white/60 p-3">
-            <button
-              type="button"
-              onClick={() => setUseCustom(v => !v)}
-              className="flex w-full items-center justify-between text-xs font-bold text-primary"
-            >
-              <span>عايزة ألوان مخصوصة (كود لون)</span>
-              <span>{useCustom ? "−" : "+"}</span>
-            </button>
-            {useCustom && (
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {(["الأساسي", "الثانوي", "المكمّل"] as const).map((label, i) => (
-                  <label key={label} className="flex flex-col items-center gap-1.5 text-[0.65rem] font-semibold text-muted-foreground">
-                    {label}
-                    <input
-                      type="color"
-                      value={custom[i]}
-                      onChange={e => {
-                        const next = [...custom] as [string, string, string];
-                        next[i] = e.target.value;
-                        setCustom(next);
-                      }}
-                      className="h-10 w-full cursor-pointer rounded-lg border border-border bg-white p-0.5"
-                      aria-label={label}
-                    />
-                    <span className="font-mono text-[0.6rem] uppercase">{custom[i]}</span>
-                  </label>
-                ))}
-              </div>
-            )}
+          <div className="mt-3 rounded-2xl border border-primary/15 bg-white/70 p-3">
+            <p className="text-[0.7rem] font-bold text-plum">
+              ألوانك الحالية <span className="text-muted-foreground">({colors.length} من {MAX_COLORS})</span>
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {colors.map((c, i) => (
+                <span key={`${c}-${i}`} className="relative inline-flex flex-col items-center">
+                  <input
+                    type="color"
+                    value={c}
+                    onChange={e => {
+                      const next = [...colors];
+                      next[i] = e.target.value;
+                      setColors(next);
+                      setActivePreset(null);
+                    }}
+                    aria-label={`اللون ${i + 1}`}
+                    className="size-9 cursor-pointer rounded-full border-2 border-white p-0 shadow-sm ring-1 ring-black/10"
+                    style={{ backgroundColor: c }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setColors(colors.filter((_, idx) => idx !== i))}
+                    aria-label="امسحي اللون"
+                    className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-plum text-[0.55rem] font-bold text-white"
+                  >
+                    ✕
+                  </button>
+                </span>
+              ))}
+              {colors.length < MAX_COLORS && (
+                <label className="grid size-9 cursor-pointer place-items-center rounded-full border border-dashed border-primary/40 text-primary">
+                  <span className="text-sm font-bold leading-none">+</span>
+                  <input
+                    type="color"
+                    value="#E9DCEF"
+                    onChange={e => setColors(prev => [...prev, e.target.value].slice(0, MAX_COLORS))}
+                    aria-label="ضيفي لون"
+                    className="sr-only"
+                  />
+                </label>
+              )}
+            </div>
+            <p className="mt-2 text-[0.62rem] text-muted-foreground">
+              دوسي على أي لون لتغييره، أو ✕ لمسحه.
+            </p>
           </div>
+
+          <details className="mt-3 rounded-2xl border border-border bg-white/60 p-3">
+            <summary className="cursor-pointer text-[0.72rem] font-bold text-primary">
+              ألوان من كل البلتات — دوسي لتضيفي
+            </summary>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {Array.from(new Set(palettes.flatMap(p => p.colors))).map(c => {
+                const picked = colors.includes(c);
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() =>
+                      setColors(prev =>
+                        picked ? prev.filter(x => x !== c) : [...prev, c].slice(0, MAX_COLORS),
+                      )
+                    }
+                    aria-label={c}
+                    className={`size-7 rounded-full border-2 transition ${
+                      picked ? "border-plum scale-110" : "border-white hover:scale-105"
+                    }`}
+                    style={{ backgroundColor: c }}
+                  />
+                );
+              })}
+            </div>
+          </details>
         </Block>
 
         <Block step="4" title="طريقة التسليم">
