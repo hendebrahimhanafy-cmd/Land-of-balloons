@@ -168,25 +168,70 @@ export const offers: Offer[] = (siteConfig.offers ?? []) as Offer[];
 export const activeOffers = () => offers.filter(o => o.active);
 
 export const galleryItems = [
-  { id: 1, src: asset("/images/hero.webp"), title: "قاعة أفراح — موف وذهبي", cat: "wedding", style: "classic" },
-  { id: 2, src: asset("/images/wedding.webp"), title: "مسرح عروسة بدرابيه برقوقي", cat: "wedding", style: "luxe" },
-  { id: 3, src: asset("/images/table.webp"), title: "تنسيق طاولات وورود", cat: "wedding", style: "luxe" },
-  { id: 4, src: asset("/images/birthday.webp"), title: "عيد ميلاد — ليلكي وروز جولد", cat: "birthday", style: "romantic" },
-  { id: 5, src: asset("/images/engagement.webp"), title: "كوشة خطوبة بإطار دائري", cat: "engagement", style: "modern" },
-  { id: 6, src: asset("/images/babyshower.webp"), title: "بيبي شاور — باستيل", cat: "babyshower", style: "romantic" },
-  { id: 7, src: asset("/images/graduation.webp"), title: "تخرج — بنفسجي وذهبي", cat: "graduation", style: "kids" },
-  { id: 8, src: asset("/images/corporate.webp"), title: "إيفنت شركة — إضاءة بنفسجي", cat: "corporate", style: "modern" },
+  { id: 1, src: asset("/images/real/land-of-balloons-16.webp"), title: "كوشة أفراح — Happily Ever After", cat: "wedding", style: "classic" },
+  { id: 2, src: asset("/images/real/land-of-balloons-13.webp"), title: "عيد ميلاد — باربي بينك", cat: "birthday", style: "romantic" },
+  { id: 3, src: asset("/images/real/land-of-balloons-22.webp"), title: "استقبال مولود — سحاب وطيارات", cat: "babyshower", style: "classic" },
+  { id: 4, src: asset("/images/real/land-of-balloons-04.webp"), title: "كوشة عرايس — أبيض وإضاءة دافئة", cat: "wedding", style: "classic" },
+  { id: 5, src: asset("/images/real/land-of-balloons-25.webp"), title: "عيد ميلاد — ليون كينج", cat: "birthday", style: "kids" },
+  { id: 6, src: asset("/images/real/land-of-balloons-39.webp"), title: "Better Together — كنبة نيون", cat: "engagement", style: "romantic" },
+  { id: 7, src: asset("/images/real/land-of-balloons-29.webp"), title: "عيد ميلاد — أفنجرز", cat: "birthday", style: "modern" },
+  { id: 8, src: asset("/images/real/land-of-balloons-41.webp"), title: "استقبال مولود — فيل أزرق وذهبي", cat: "babyshower", style: "classic" },
+  { id: 9, src: asset("/images/real/land-of-balloons-10.webp"), title: "كوشة أفراح — كنبة ذهبي وورود", cat: "wedding", style: "luxe" },
+  { id: 10, src: asset("/images/real/land-of-balloons-24.webp"), title: "عيد ميلاد — Zain نجوم ذهبي", cat: "birthday", style: "classic" },
+  { id: 11, src: asset("/images/real/land-of-balloons-01.webp"), title: "سبوع بنوتة — روز جولد", cat: "babyshower", style: "romantic" },
+  { id: 12, src: asset("/images/real/land-of-balloons-33.webp"), title: "كوشة أفراح — كراسي ذهب وورود", cat: "wedding", style: "classic" },
+  { id: 13, src: asset("/images/real/land-of-balloons-02.webp"), title: "عيد ميلاد — سبايدرمان وأبطال", cat: "birthday", style: "modern" },
+  { id: 14, src: asset("/images/real/land-of-balloons-37.webp"), title: "استقبال مولود — وردي وأجنحة", cat: "babyshower", style: "romantic" },
+  { id: 15, src: asset("/images/real/land-of-balloons-30.webp"), title: "كوشة أفراح في الهواء الطلق", cat: "wedding", style: "romantic" },
+  { id: 16, src: asset("/images/real/land-of-balloons-34.webp"), title: "حورية البحر — Laila", cat: "birthday", style: "romantic" },
+  { id: 17, src: asset("/images/real/land-of-balloons-26.webp"), title: "استقبال مولود — Twinkle Little Star", cat: "babyshower", style: "classic" },
+  { id: 18, src: asset("/images/real/land-of-balloons-14.webp"), title: "Better Together — خطوبة أبيض", cat: "engagement", style: "romantic" },
+  { id: 19, src: asset("/images/real/land-of-balloons-23.webp"), title: "عيد ميلاد — يونيكورن وفراشات", cat: "birthday", style: "romantic" },
+  { id: 20, src: asset("/images/real/land-of-balloons-31.webp"), title: "مدخل الفرح — قوس ورد أبيض", cat: "wedding", style: "classic" },
+  { id: 21, src: asset("/images/real/land-of-balloons-05.webp"), title: "عيد ميلاد — قلعة الأميرات", cat: "birthday", style: "classic" },
+  { id: 22, src: asset("/images/real/land-of-balloons-38.webp"), title: "استقبال مولود — نجوم أزرق وذهبي", cat: "babyshower", style: "classic" },
+  { id: 23, src: asset("/images/real/land-of-balloons-40.webp"), title: "فوتوسيشن أفراح — إضاءة وورد", cat: "wedding", style: "romantic" },
+  { id: 24, src: asset("/images/real/land-of-balloons-28.webp"), title: "عيد ميلاد — باو باترول", cat: "birthday", style: "kids" },
+  { id: 25, src: asset("/images/real/land-of-balloons-27.webp"), title: "استقبال مولود — دببة ونجوم", cat: "babyshower", style: "classic" },
+  { id: 26, src: asset("/images/real/land-of-balloons-06.webp"), title: "قلعة الأميرات — سفرة الحلويات", cat: "birthday", style: "classic" },
+  { id: 27, src: asset("/images/real/land-of-balloons-21.webp"), title: "إيفنت شركة — ثيم سوشيال ميديا", cat: "corporate", style: "modern" },
+  { id: 28, src: asset("/images/real/land-of-balloons-03.webp"), title: "استقبال مولود — أزرق وفضي", cat: "babyshower", style: "classic" },
+  { id: 29, src: asset("/images/real/land-of-balloons-07.webp"), title: "ميكي ماوس — حفلة في الهواء الطلق", cat: "birthday", style: "kids" },
+  { id: 30, src: asset("/images/real/land-of-balloons-36.webp"), title: "ديكور حروف LOVE — تفاصيل", cat: "engagement", style: "romantic" },
+  { id: 31, src: asset("/images/real/land-of-balloons-18.webp"), title: "استقبال مولود — أزرق بجناحين", cat: "babyshower", style: "classic" },
+  { id: 32, src: asset("/images/real/land-of-balloons-09.webp"), title: "فراشات — وردي وأبيض", cat: "birthday", style: "romantic" },
+  { id: 33, src: asset("/images/real/land-of-balloons-42.webp"), title: "استقبال بيبي — It's a Girl", cat: "babyshower", style: "romantic" },
+  { id: 34, src: asset("/images/real/land-of-balloons-11.webp"), title: "باندا — بينك وأبيض", cat: "birthday", style: "kids" },
+  { id: 35, src: asset("/images/real/land-of-balloons-35.webp"), title: "حورية البحر — تفاصيل الركن", cat: "birthday", style: "romantic" },
+  { id: 36, src: asset("/images/real/land-of-balloons-12.webp"), title: "بوس بيبي — أزرق وأسود", cat: "babyshower", style: "modern" },
+  { id: 37, src: asset("/images/real/land-of-balloons-15.webp"), title: "بطبوط — أصفر وأزرق", cat: "birthday", style: "kids" },
+  { id: 38, src: asset("/images/real/land-of-balloons-17.webp"), title: "ميكي ماوس — أحمر وأصفر", cat: "birthday", style: "kids" },
+  { id: 39, src: asset("/images/real/land-of-balloons-08.webp"), title: "باو باترول — ركن كامل", cat: "birthday", style: "kids" },
+  { id: 40, src: asset("/images/real/land-of-balloons-19.webp"), title: "باربي — تفاصيل الركن", cat: "birthday", style: "romantic" },
+  { id: 41, src: asset("/images/real/land-of-balloons-20.webp"), title: "حورية البحر — موف ولبني", cat: "birthday", style: "romantic" },
 ];
 
-export const heroImage = asset("/images/hero.webp");
+export const heroImage = asset("/images/real/hero-wedding.webp");
+export const heroTitle = "كوشة أفراح — Happily Ever After";
+
+/** صور مختارة تظهر في شريط تحت الهيرو */
+export const heroStrip = [
+  { src: asset("/images/real/land-of-balloons-13.webp"), title: "باربي بينك" },
+  { src: asset("/images/real/land-of-balloons-22.webp"), title: "استقبال مولود" },
+  { src: asset("/images/real/land-of-balloons-25.webp"), title: "ليون كينج" },
+  { src: asset("/images/real/land-of-balloons-39.webp"), title: "Better Together" },
+  { src: asset("/images/real/land-of-balloons-29.webp"), title: "أفنجرز" },
+  { src: asset("/images/real/land-of-balloons-33.webp"), title: "كوشة أفراح" },
+  { src: asset("/images/real/land-of-balloons-41.webp"), title: "فيل أزرق" },
+  { src: asset("/images/real/land-of-balloons-23.webp"), title: "يونيكورن" },
+];
 
 export const galleryFilters = [
   { id: "all", label: "كل الأعمال" },
-  { id: "wedding", label: "أفراح" },
   { id: "birthday", label: "أعياد ميلاد" },
+  { id: "wedding", label: "أفراح" },
   { id: "engagement", label: "خطوبة" },
-  { id: "babyshower", label: "بيبي شاور" },
-  { id: "graduation", label: "تخرج" },
+  { id: "babyshower", label: "سبوع وبيبي شاور" },
   { id: "corporate", label: "شركات" },
 ];
 

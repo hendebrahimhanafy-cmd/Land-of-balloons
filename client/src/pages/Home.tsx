@@ -33,6 +33,9 @@ import {
   faqs,
   galleryFilters,
   galleryItems,
+  heroImage,
+  heroStrip,
+  heroTitle,
   packages,
   site,
   stats,
@@ -176,14 +179,14 @@ function Hero() {
         <div className="relative">
           <div className="relative overflow-hidden rounded-[2rem] border border-white/60 shadow-[0_30px_70px_-40px_rgba(44,22,48,0.6)]">
             <img
-              src={galleryItems[0].src}
-              alt="ديكور حفلة بألوان الموف والذهبي من أعمال Land of Balloons"
+              src={heroImage}
+              alt="كوشة أفراح من تنفيذ Land of Balloons في الإسكندرية"
               className="aspect-[4/3.4] w-full object-cover"
               loading="eager"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-plum/70 to-transparent p-4 pt-14">
               <p className="text-[0.7rem] font-semibold text-white/80">أحدث أعمالنا</p>
-              <p className="font-display text-lg text-white">قاعة أفراح — موف وذهبي</p>
+              <p className="font-display text-lg text-white">{heroTitle}</p>
             </div>
           </div>
 
@@ -200,6 +203,32 @@ function Hero() {
             <p className="text-[0.62rem] font-bold text-muted-foreground">معاينة حية + سعر تقديري</p>
             <p className="mt-0.5 font-display text-sm font-bold text-primary">بتتغير مع كل لون تختاريه</p>
           </div>
+        </div>
+      </div>
+
+      <div className="container relative pb-8">
+        <div className="flex items-end justify-between gap-3">
+          <p className="text-[0.72rem] font-bold text-foreground/55">لمحة من شغلنا الحقيقي في إسكندرية</p>
+          <a href="#gallery" className="flex shrink-0 items-center gap-1 text-[0.72rem] font-bold text-primary">
+            {galleryItems.length} صورة من أعمالنا
+            <ArrowLeft className="size-3.5" />
+          </a>
+        </div>
+        <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {heroStrip.map(item => (
+            <a
+              key={item.src}
+              href="#gallery"
+              className="group relative shrink-0 overflow-hidden rounded-2xl border border-white/70 shadow-sm"
+            >
+              <img
+                src={item.src}
+                alt={item.title}
+                loading="lazy"
+                className="h-28 w-[5.5rem] object-cover transition duration-500 group-hover:scale-105 sm:h-32 sm:w-24"
+              />
+            </a>
+          ))}
         </div>
       </div>
     </section>
@@ -373,22 +402,33 @@ function Mission() {
 
 function Gallery() {
   const [filter, setFilter] = useState("all");
-  const items = useMemo(
+  const [visible, setVisible] = useState(12);
+  const [zoom, setZoom] = useState<number | null>(null);
+  const all = useMemo(
     () => (filter === "all" ? galleryItems : galleryItems.filter(g => g.cat === filter)),
     [filter],
   );
+  const items = all.slice(0, visible);
+  const zoomed = zoom === null ? null : galleryItems.find(g => g.id === zoom) ?? null;
 
   return (
     <section id="gallery" className="section-pad bg-white/50">
       <div className="container">
         <div className="flex flex-col items-center gap-6">
-          <SectionHead eyebrow="أعمالنا" title="شوفي شغلنا الحقيقي" text="صور من ديكورات نفذناها بأنماط وألوان مختلفة — كل واحدة كانت اختيار عميل." />
+          <SectionHead
+            eyebrow="أعمالنا"
+            title="شوفي شغلنا الحقيقي"
+            text={`${galleryItems.length} صورة من ديكورات نفذناها فعليًا في إسكندرية — أعياد ميلاد، أفراح، خطوبة، سبوع وإيفنتات شركات. كل واحدة كانت اختيار عميل.`}
+          />
           <div className="flex flex-wrap justify-center gap-2">
             {galleryFilters.map(f => (
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setFilter(f.id)}
+                onClick={() => {
+                  setFilter(f.id);
+                  setVisible(12);
+                }}
                 className={`rounded-full border px-3.5 py-1.5 text-[0.75rem] font-semibold transition ${
                   filter === f.id
                     ? "border-primary bg-primary text-primary-foreground"
@@ -401,17 +441,21 @@ function Gallery() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {items.map(g => (
-            <figure key={g.id} className="group relative overflow-hidden rounded-3xl border border-white/60 bg-secondary">
+            <figure
+              key={g.id}
+              className="group relative cursor-zoom-in overflow-hidden rounded-3xl border border-white/60 bg-secondary"
+              onClick={() => setZoom(g.id)}
+            >
               <img
                 src={g.src}
                 alt={g.title}
                 loading="lazy"
-                className="aspect-[4/3.2] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-plum/80 via-plum/25 to-transparent p-4 pt-12 text-white">
-                <p className="text-sm font-bold">{g.title}</p>
+                <p className="text-[0.8rem] font-bold leading-snug sm:text-sm">{g.title}</p>
                 <p className="text-[0.68rem] text-white/75">
                   {galleryFilters.find(f => f.id === g.cat)?.label}
                 </p>
@@ -419,6 +463,40 @@ function Gallery() {
             </figure>
           ))}
         </div>
+
+        {all.length > visible && (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisible(v => v + 12)}
+              className="rounded-full border border-primary/25 bg-white px-5 py-2.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-primary-foreground"
+            >
+              شوفي المزيد من الصور ({all.length - visible} متبقية)
+            </button>
+          </div>
+        )}
+
+        {zoomed && (
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-plum/90 p-4 backdrop-blur-sm"
+            onClick={() => setZoom(null)}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="relative max-h-full w-full max-w-lg">
+              <img src={zoomed.src} alt={zoomed.title} className="max-h-[82vh] w-full rounded-3xl object-contain" />
+              <p className="mt-3 text-center text-sm font-bold text-white">{zoomed.title}</p>
+              <button
+                type="button"
+                onClick={() => setZoom(null)}
+                aria-label="إغلاق"
+                className="absolute -top-3 end-0 grid size-9 place-items-center rounded-full bg-white text-plum shadow-lg"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-primary/15 bg-white/80 px-5 py-5 text-center sm:flex-row sm:justify-between sm:text-start">
           <p className="text-sm font-semibold text-plum">
