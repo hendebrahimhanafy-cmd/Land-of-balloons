@@ -2,12 +2,14 @@
  * بيانات الموقع المركزية — عدّلي من هنا فقط.
  * ملاحظة: اللينكات المعلّمة بـ TODO محتاجة اللينك الحقيقي منك.
  */
+export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\/+/, "")}`;
+
 export const site = {
   brandEn: "Land of Balloons",
   brandAr: "أرض البالونات",
   tagline: "بنحوّل أي مناسبة لحكاية",
   /** حطي مسار اللوجو هنا بعد رفعه، مثال: "/images/logo.png" — لو فاضي هيظهر شعار البالونات المرسوم */
-  logoUrl: "/images/logo-icon.png",
+  logoUrl: asset("/images/logo-icon.png"),
   phoneDisplay: "0100 853 3232",
   phoneIntl: "201008533232",
   whatsappDisplay: "0122 237 7567",
@@ -166,17 +168,17 @@ export const addOns: AddOn[] = [
 ];
 
 export const galleryItems = [
-  { id: 1, src: "/images/hero.webp", title: "قاعة أفراح — موف وذهبي", cat: "wedding", style: "classic" },
-  { id: 2, src: "/images/wedding.webp", title: "مسرح عروسة بدرابيه برقوقي", cat: "wedding", style: "luxe" },
-  { id: 3, src: "/images/table.webp", title: "تنسيق طاولات وورود", cat: "wedding", style: "luxe" },
-  { id: 4, src: "/images/birthday.webp", title: "عيد ميلاد — ليلكي وروز جولد", cat: "birthday", style: "romantic" },
-  { id: 5, src: "/images/engagement.webp", title: "كوشة خطوبة بإطار دائري", cat: "engagement", style: "modern" },
-  { id: 6, src: "/images/babyshower.webp", title: "بيبي شاور — باستيل", cat: "babyshower", style: "romantic" },
-  { id: 7, src: "/images/graduation.webp", title: "تخرج — بنفسجي وذهبي", cat: "graduation", style: "kids" },
-  { id: 8, src: "/images/corporate.webp", title: "إيفنت شركة — إضاءة بنفسجي", cat: "corporate", style: "modern" },
+  { id: 1, src: asset("/images/hero.webp"), title: "قاعة أفراح — موف وذهبي", cat: "wedding", style: "classic" },
+  { id: 2, src: asset("/images/wedding.webp"), title: "مسرح عروسة بدرابيه برقوقي", cat: "wedding", style: "luxe" },
+  { id: 3, src: asset("/images/table.webp"), title: "تنسيق طاولات وورود", cat: "wedding", style: "luxe" },
+  { id: 4, src: asset("/images/birthday.webp"), title: "عيد ميلاد — ليلكي وروز جولد", cat: "birthday", style: "romantic" },
+  { id: 5, src: asset("/images/engagement.webp"), title: "كوشة خطوبة بإطار دائري", cat: "engagement", style: "modern" },
+  { id: 6, src: asset("/images/babyshower.webp"), title: "بيبي شاور — باستيل", cat: "babyshower", style: "romantic" },
+  { id: 7, src: asset("/images/graduation.webp"), title: "تخرج — بنفسجي وذهبي", cat: "graduation", style: "kids" },
+  { id: 8, src: asset("/images/corporate.webp"), title: "إيفنت شركة — إضاءة بنفسجي", cat: "corporate", style: "modern" },
 ];
 
-export const heroImage = "/images/hero.webp";
+export const heroImage = asset("/images/hero.webp");
 
 export const galleryFilters = [
   { id: "all", label: "كل الأعمال" },

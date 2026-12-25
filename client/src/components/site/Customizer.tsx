@@ -3,6 +3,7 @@ import { Check, Copy, Download, MessageCircle, Palette as PaletteIcon, Share2, S
 import { toast } from "sonner";
 import DecorationPreview from "./DecorationPreview";
 import {
+  asset,
   addOns,
   decorStyles,
   deliveryModes,
@@ -216,7 +217,7 @@ export default function Customizer() {
         await new Promise<void>((resolve, reject) => {
           logo.onload = () => resolve();
           logo.onerror = () => reject(new Error("logo"));
-          logo.src = "/images/logo-icon.png";
+          logo.src = asset("/images/logo-icon.png");
         });
         ctx.save();
         ctx.beginPath();

@@ -21,3 +21,9 @@
 - إعادة الرفع بعد أي تعديل: `cd dist/public && npx surge . landofballoons.surge.sh` (محتاج تسجيل دخول بحساب Surge).
 - ملاحظة: الحساب محتاج تفعيل الإيميل من رسالة Surge، وإلا الموقع ممكن يتقفل.
 - GitHub: الحساب hendebrahimhanafy-cmd موجود، لكن صلاحية ربط Manus مش بتسمح بإنشاء ريبو؛ لو اتعمل ريبو يدوي نقدر نرفع الكود عليه.
+
+## نسخة GitHub (ديسمبر 2026)
+- الريبو: https://github.com/hendebrahimhanafy-cmd/Land-of-balloons (public)
+- فرع `main` = الكود المصدري، فرع `gh-pages` = النسخة المبنية (base = ./).
+- البناء للنشر: `VITE_BASE=./ pnpm build:static` ثم رفع محتوى `dist/public` على `gh-pages`.
+- GitHub Pages لسه محتاج تفعيل يدوي من Settings → Pages → Branch: gh-pages (صلاحية pages:write مش متاحة للربط).
