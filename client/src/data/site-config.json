@@ -1,8 +1,20 @@
 {
   "packages": {
-    "basic": { "label": "باقة أساسية", "price": "من 1,500 ج.م", "floor": 1500 },
-    "premium": { "label": "باقة مميزة", "price": "من 4,000 ج.م", "floor": 4000 },
-    "luxe": { "label": "باقة فاخرة", "price": "من 10,000 ج.م", "floor": 10000 }
+    "basic": {
+      "label": "باقة أساسية",
+      "price": "من 1,500 ج.م",
+      "floor": 1500
+    },
+    "premium": {
+      "label": "باقة مميزة",
+      "price": "من 4,000 ج.م",
+      "floor": 4000
+    },
+    "luxe": {
+      "label": "باقة فاخرة",
+      "price": "من 10,000 ج.م",
+      "floor": 10000
+    }
   },
   "eventBases": {
     "birthday": 1600,
@@ -14,18 +26,80 @@
     "other": 1800
   },
   "addOns": [
-    { "id": "cake", "label": "تورتة مناسبة", "price": 700, "emoji": "🎂" },
-    { "id": "photo", "label": "تصوير فوتوغرافي", "price": 900, "emoji": "📸" },
-    { "id": "video", "label": "فيديو ريلز", "price": 1200, "emoji": "🎥" },
-    { "id": "dj", "label": "دي جي وصوتيات", "price": 1200, "emoji": "🎧" },
-    { "id": "led", "label": "إضاءة LED ملونة", "price": 600, "emoji": "💡" },
-    { "id": "flowers", "label": "حوطة ورود طبيعية", "price": 900, "emoji": "🌷" },
-    { "id": "catering", "label": "ضيافة وبوفيه", "price": 120, "perGuest": true, "emoji": "🍽️" },
-    { "id": "fountain", "label": "نافورة شوكولاتة", "price": 900, "emoji": "🍫" },
-    { "id": "fireworks", "label": "ألعاب نارية باردة", "price": 800, "emoji": "🎆" },
-    { "id": "gifts", "label": "توزيعات ضيوف", "price": 20, "perGuest": true, "emoji": "🎁" },
-    { "id": "host", "label": "مقدّم حفلة", "price": 1000, "emoji": "🎤" },
-    { "id": "balloons", "label": "بالونات إضافية", "price": 400, "emoji": "🎈" }
+    {
+      "id": "cake",
+      "label": "تورتة مناسبة",
+      "price": 700,
+      "emoji": "🎂"
+    },
+    {
+      "id": "photo",
+      "label": "تصوير فوتوغرافي",
+      "price": 900,
+      "emoji": "📸"
+    },
+    {
+      "id": "video",
+      "label": "فيديو ريلز",
+      "price": 1200,
+      "emoji": "🎥"
+    },
+    {
+      "id": "dj",
+      "label": "دي جي وصوتيات",
+      "price": 1200,
+      "emoji": "🎧"
+    },
+    {
+      "id": "led",
+      "label": "إضاءة LED ملونة",
+      "price": 600,
+      "emoji": "💡"
+    },
+    {
+      "id": "flowers",
+      "label": "حوطة ورود طبيعية",
+      "price": 900,
+      "emoji": "🌷"
+    },
+    {
+      "id": "catering",
+      "label": "ضيافة وبوفيه",
+      "price": 120,
+      "perGuest": true,
+      "emoji": "🍽️"
+    },
+    {
+      "id": "fountain",
+      "label": "نافورة شوكولاتة",
+      "price": 900,
+      "emoji": "🍫"
+    },
+    {
+      "id": "fireworks",
+      "label": "ألعاب نارية باردة",
+      "price": 800,
+      "emoji": "🎆"
+    },
+    {
+      "id": "gifts",
+      "label": "توزيعات ضيوف",
+      "price": 20,
+      "perGuest": true,
+      "emoji": "🎁"
+    },
+    {
+      "id": "host",
+      "label": "مقدّم حفلة",
+      "price": 1000,
+      "emoji": "🎤"
+    },
+    {
+      "id": "balloons",
+      "label": "بالونات إضافية",
+      "price": 400,
+      "emoji": "🎈"
+    }
   ],
   "offers": [
     {
