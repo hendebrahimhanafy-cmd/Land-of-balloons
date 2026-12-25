@@ -38,6 +38,11 @@ export default function Admin() {
   const [err, setErr] = useState("");
 
   useEffect(() => {
+    const fromHash = window.location.hash.match(/[?&]t=([^&]+)/)?.[1];
+    if (fromHash) {
+      localStorage.setItem(TOKEN_KEY, decodeURIComponent(fromHash));
+      window.history.replaceState(null, "", window.location.pathname + "#/admin");
+    }
     setToken(localStorage.getItem(TOKEN_KEY) ?? "");
     fetch(API)
       .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
