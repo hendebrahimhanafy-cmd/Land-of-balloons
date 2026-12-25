@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, MessageCircle, Palette as PaletteIcon, Share2, Sparkles, Users } from "lucide-react";
 import { toast } from "sonner";
-import DecorationPreview from "./DecorationPreview";
+import DecorationPreview, { type BackdropShape, type GarlandLayout } from "./DecorationPreview";
 import {
   asset,
   addOns,
@@ -49,6 +49,16 @@ export default function Customizer() {
   const [hasLights, setHasLights] = useState(true);
   const [hasFlowers, setHasFlowers] = useState(true);
   const [hasCake, setHasCake] = useState(true);
+  const [backdrop, setBackdrop] = useState<BackdropShape>("arch");
+  const [layout, setLayout] = useState<GarlandLayout>("full");
+  const [hasFoil, setHasFoil] = useState(true);
+  const [hasDrapes, setHasDrapes] = useState(true);
+  const [hasChairs, setHasChairs] = useState(true);
+  const [hasCarpet, setHasCarpet] = useState(false);
+  const [hasStringLights, setHasStringLights] = useState(false);
+  const [hasColoredLights, setHasColoredLights] = useState(false);
+  const [hasCandles, setHasCandles] = useState(false);
+  const [hasNeon, setHasNeon] = useState(true);
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -283,9 +293,19 @@ export default function Customizer() {
               styleId={styleId}
               colors={colors}
               label={event.label}
+              backdrop={backdrop}
+              layout={layout}
               hasLights={hasLights}
               hasFlowers={hasFlowers}
               hasCake={hasCake}
+              hasFoil={hasFoil}
+              hasDrapes={hasDrapes}
+              hasChairs={hasChairs}
+              hasCarpet={hasCarpet}
+              hasStringLights={hasStringLights}
+              hasColoredLights={hasColoredLights}
+              hasCandles={hasCandles}
+              hasNeon={hasNeon}
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-2 bg-gradient-to-t from-black/45 to-transparent px-4 pb-3 pt-10 text-[0.7rem] text-white/95">
               <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur">{event.emoji} {event.label}</span>
@@ -578,7 +598,114 @@ export default function Customizer() {
           </details>
         </Block>
 
-        <Block step="4" title="طريقة التسليم">
+        <Block step="4" title="التنسيق والإضاءة" icon={<Sparkles className="size-4" />}>
+          <p className="mb-3 text-[0.72rem] leading-relaxed text-muted-foreground">
+            نفس الألوان بتتغير شكلها حسب شكل الخلفية وتوزيع البالونات والإضاءة — جرّبي أكتر من شكل.
+          </p>
+
+          <p className="mb-1.5 text-[0.68rem] font-bold text-plum">شكل الخلفية</p>
+          <div className="flex flex-wrap gap-1.5">
+            {([
+              ["arch", "قوس"],
+              ["panel", "مستطيل"],
+              ["round", "دائري"],
+              ["organic", "بوهيمي"],
+              ["none", "بدون خلفية"],
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setBackdrop(id)}
+                className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-semibold transition ${
+                  backdrop === id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-white text-foreground/70 hover:border-primary/40"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <p className="mb-1.5 mt-3 text-[0.68rem] font-bold text-plum">توزيع البالونات</p>
+          <div className="flex flex-wrap gap-1.5">
+            {([
+              ["full", "قوس كامل"],
+              ["half", "نص قوس"],
+              ["wall", "حيطة بالونات"],
+              ["columns", "عمودين"],
+              ["floor", "على الأرض"],
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setLayout(id)}
+                className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-semibold transition ${
+                  layout === id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-white text-foreground/70 hover:border-primary/40"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <p className="mb-1.5 mt-3 text-[0.68rem] font-bold text-plum">الإضاءة</p>
+          <div className="flex flex-wrap gap-1.5">
+            {([
+              ["warm", "إضاءة دافية", hasLights, setHasLights],
+              ["string", "سلسلة ليدات", hasStringLights, setHasStringLights],
+              ["colored", "إضاءة ملوّنة", hasColoredLights, setHasColoredLights],
+              ["candles", "شموع", hasCandles, setHasCandles],
+              ["neon", "نيون الاسم", hasNeon, setHasNeon],
+            ] as const).map(([id, label, value, set]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => set(!value)}
+                className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-semibold transition ${
+                  value
+                    ? "border-gold bg-gold/20 text-plum"
+                    : "border-border bg-white text-foreground/50 hover:border-primary/40"
+                }`}
+              >
+                {value ? "✓ " : ""}
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <p className="mb-1.5 mt-3 text-[0.68rem] font-bold text-plum">تفاصيل إضافية</p>
+          <div className="flex flex-wrap gap-1.5">
+            {([
+              ["foil", "بالونات معدنية", hasFoil, setHasFoil],
+              ["drapes", "ستائر جانبية", hasDrapes, setHasDrapes],
+              ["chairs", "كراسي", hasChairs, setHasChairs],
+              ["carpet", "سجادة", hasCarpet, setHasCarpet],
+            ] as const).map(([id, label, value, set]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => set(!value)}
+                className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-semibold transition ${
+                  value
+                    ? "border-primary/60 bg-primary/10 text-primary"
+                    : "border-border bg-white text-foreground/50 hover:border-primary/40"
+                }`}
+              >
+                {value ? "✓ " : ""}
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-3 text-[0.62rem] leading-relaxed text-muted-foreground">
+            الخيارات دي بتغيّر شكل المعاينة بس — السعر بيتحدد من نوع المناسبة والستايل والباقة والتسليم.
+          </p>
+        </Block>
+
+        <Block step="5" title="طريقة التسليم">
           <div className="space-y-2">
             {deliveryModes.map(d => (
               <button
@@ -603,7 +730,7 @@ export default function Customizer() {
           </div>
         </Block>
 
-        <Block step="5" title="التفاصيل والميزانية">
+        <Block step="6" title="التفاصيل والميزانية">
           <div className="space-y-4">
             <div>
               <div className="mb-2 flex items-center justify-between text-xs font-semibold">
