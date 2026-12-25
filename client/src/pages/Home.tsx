@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import Customizer from "@/components/site/Customizer";
 import { Footer, Header } from "@/components/site/Chrome";
 import {
+  activeOffers,
   deliveryModes,
   eventTypes,
   faqs,
@@ -68,6 +69,7 @@ export default function Home() {
         <Mission />
         <Gallery />
         <Packages />
+        <Offers />
         <Steps />
         <Testimonials />
         <Faq />
@@ -81,13 +83,15 @@ export default function Home() {
 
 function PromoBar() {
   const [open, setOpen] = useState(true);
-  if (!open) return null;
+  const promo = activeOffers()[0];
+  if (!open || !promo) return null;
   return (
     <div className="relative bg-plum text-cream">
       <div className="container flex items-center justify-center gap-3 py-2 text-center text-[0.72rem] font-semibold sm:text-[0.78rem]">
         <Sparkles className="hidden size-3.5 shrink-0 text-gold sm:block" />
         <p>
-          عرض الإطلاق: أول 5 حجوزات من الموقع — <span className="text-gold">خصم 10%</span> + اسم مجسم هدية
+          {promo.badge ? `${promo.badge}: ` : ""}
+          <span className="text-gold">{promo.title}</span>
         </p>
         <a href="#design" className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[0.68rem] hover:bg-white/25">
           ابدأي
@@ -817,5 +821,38 @@ function FloatingWhatsApp() {
     >
       <MessageCircle className="size-6" />
     </a>
+  );
+}
+function Offers() {
+  const list = activeOffers();
+  if (!list.length) return null;
+  return (
+    <section id="offers" className="section-pad">
+      <div className="container">
+        <SectionHead eyebrow="وفّري أكتر" title="العروض والخصومات الحالية" />
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {list.map(o => (
+            <div
+              key={o.id}
+              className="flex flex-col gap-2 rounded-3xl border border-gold/40 bg-gradient-to-br from-white to-lilac/40 p-6"
+            >
+              {o.badge && (
+                <span className="w-fit rounded-full bg-gold/20 px-3 py-1 text-[0.68rem] font-bold text-plum">
+                  {o.badge}
+                </span>
+              )}
+              <h3 className="text-lg font-bold text-plum">{o.title}</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">{o.desc}</p>
+              <a
+                href="#design"
+                className="mt-2 w-fit rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
+              >
+                احسبي سعرك بالعرض
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

@@ -2,6 +2,8 @@
  * بيانات الموقع المركزية — عدّلي من هنا فقط.
  * ملاحظة: اللينكات المعلّمة بـ TODO محتاجة اللينك الحقيقي منك.
  */
+import siteConfig from "./site-config.json";
+
 export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\/+/, "")}`;
 
 export const site = {
@@ -35,13 +37,13 @@ export type EventType = {
 };
 
 export const eventTypes: EventType[] = [
-  { id: "birthday", label: "عيد ميلاد", emoji: "🎂", base: 1600, note: "بالونات + خلفية + ترابيزة تورتة" },
-  { id: "wedding", label: "فرح", emoji: "💍", base: 6000, note: "مسرح + مدخل عروسة + طاولات" },
-  { id: "engagement", label: "خطوبة / كتب كتاب", emoji: "💐", base: 2400, note: "كوشة + ورود + إضاءة" },
-  { id: "babyshower", label: "سبوع / بيبي شاور", emoji: "🍼", base: 1300, note: "بالونات باستيل + ديسك تورتة" },
-  { id: "graduation", label: "تخرج", emoji: "🎓", base: 1500, note: "بالونات + أرقام + ترابيزة" },
-  { id: "corporate", label: "إيفنت شركة", emoji: "🏢", base: 4500, note: "استيج + براندنج + إضاءة" },
-  { id: "other", label: "مناسبة تانية", emoji: "✨", base: 1800, note: "احكيلنا الفكرة وإحنا ننفذها" },
+  { id: "birthday", label: "عيد ميلاد", emoji: "🎂", base: siteConfig.eventBases.birthday, note: "بالونات + خلفية + ترابيزة تورتة" },
+  { id: "wedding", label: "فرح", emoji: "💍", base: siteConfig.eventBases.wedding, note: "مسرح + مدخل عروسة + طاولات" },
+  { id: "engagement", label: "خطوبة / كتب كتاب", emoji: "💐", base: siteConfig.eventBases.engagement, note: "كوشة + ورود + إضاءة" },
+  { id: "babyshower", label: "سبوع / بيبي شاور", emoji: "🍼", base: siteConfig.eventBases.babyshower, note: "بالونات باستيل + ديسك تورتة" },
+  { id: "graduation", label: "تخرج", emoji: "🎓", base: siteConfig.eventBases.graduation, note: "بالونات + أرقام + ترابيزة" },
+  { id: "corporate", label: "إيفنت شركة", emoji: "🏢", base: siteConfig.eventBases.corporate, note: "استيج + براندنج + إضاءة" },
+  { id: "other", label: "مناسبة تانية", emoji: "✨", base: siteConfig.eventBases.other, note: "احكيلنا الفكرة وإحنا ننفذها" },
 ];
 
 export type DecorStyle = {
@@ -122,50 +124,48 @@ export type Package = {
 export const packages: Package[] = [
   {
     id: "basic",
-    label: "باقة أساسية",
+    label: siteConfig.packages.basic.label,
     multiplier: 1,
-    price: "من 1,500 ج.م",
+    price: siteConfig.packages.basic.price,
     desc: "لديكور بسيط في البيت أو ركن صغير",
     items: ["خلفية ديكور + بالون أرش", "ترابيزة تورتة مزينة", "إضاءة دافية بسيطة", "تركيب وفك في نفس اليوم"],
-    floor: 1500,
+    floor: siteConfig.packages.basic.floor,
   },
   {
     id: "premium",
-    label: "باقة مميزة",
+    label: siteConfig.packages.premium.label,
     multiplier: 1.8,
-    price: "من 4,000 ج.م",
+    price: siteConfig.packages.premium.price,
     desc: "الأكثر طلبًا لأعياد الميلاد والخطوبة",
     items: ["ديكور كامل للركن بكرسيين للعرسان", "ورود طبيعية أو صناعية فاخرة", "إضاءة LED + سبوتات", "تصوير فوتوغرافي ساعة"],
     featured: true,
-    floor: 4000,
+    floor: siteConfig.packages.premium.floor,
   },
   {
     id: "luxe",
-    label: "باقة فاخرة",
+    label: siteConfig.packages.luxe.label,
     multiplier: 2.6,
-    price: "من 10,000 ج.م",
+    price: siteConfig.packages.luxe.price,
     desc: "للمناسبات الكبيرة والأفراح",
     items: ["تصميم 3D قبل التنفيذ", "مسرح/كوشة كاملة + مدخل", "تنسيق طاولات وكراسي", "فريق تنفيذ كامل ومسؤول موقع", "إضاءة مسرحية ونجف", "تنسيق مع القاعة والمطبخ"],
-    floor: 10000,
+    floor: siteConfig.packages.luxe.floor,
   },
 ];
 
 export type AddOn = { id: string; label: string; price: number; perGuest?: boolean; emoji: string };
 
-export const addOns: AddOn[] = [
-  { id: "cake", label: "تورتة مناسبة", price: 700, emoji: "🎂" },
-  { id: "photo", label: "تصوير فوتوغرافي", price: 900, emoji: "📸" },
-  { id: "video", label: "فيديو ريلز", price: 1200, emoji: "🎥" },
-  { id: "dj", label: "دي جي وصوتيات", price: 1200, emoji: "🎧" },
-  { id: "led", label: "إضاءة LED ملونة", price: 600, emoji: "💡" },
-  { id: "flowers", label: "حوطة ورود طبيعية", price: 900, emoji: "🌷" },
-  { id: "catering", label: "ضيافة وبوفيه", price: 120, perGuest: true, emoji: "🍽️" },
-  { id: "fountain", label: "نافورة شوكولاتة", price: 900, emoji: "🍫" },
-  { id: "fireworks", label: "ألعاب نارية باردة", price: 800, emoji: "🎆" },
-  { id: "gifts", label: "توزيعات للضيوف", price: 20, perGuest: true, emoji: "🎁" },
-  { id: "host", label: "موديريتور للحفلة", price: 1000, emoji: "🎤" },
-  { id: "balloons", label: "بالونات هيليوم إضافية", price: 400, emoji: "🎈" },
-];
+export const addOns: AddOn[] = siteConfig.addOns as AddOn[];
+
+export type Offer = {
+  id: string;
+  title: string;
+  desc: string;
+  badge?: string;
+  active: boolean;
+};
+
+export const offers: Offer[] = (siteConfig.offers ?? []) as Offer[];
+export const activeOffers = () => offers.filter(o => o.active);
 
 export const galleryItems = [
   { id: 1, src: asset("/images/hero.webp"), title: "قاعة أفراح — موف وذهبي", cat: "wedding", style: "classic" },
