@@ -294,6 +294,10 @@ export default function Customizer() {
             </div>
           </div>
 
+          <p className="border-t border-border/60 bg-white/70 px-4 py-2 text-center text-[0.66rem] leading-relaxed text-muted-foreground">
+            المعاينة تقريبية بتتغير مع كل لون — وبعد ما تبعتيلنا التصميم، بنجهزلك موك أب واقعي على واتساب قبل التنفيذ.
+          </p>
+
           <div className="grid grid-cols-3 gap-2 border-t border-border/70 p-3 text-center">
             {[
               { label: "إضاءة", value: hasLights, set: setHasLights },
