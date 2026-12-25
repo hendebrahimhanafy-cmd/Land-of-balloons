@@ -28,7 +28,8 @@ function useHashRoute() {
 
 function Router() {
   const route = useHashRoute();
-  if (route === "admin") return <Admin />;
+  const path = route.split("?")[0].replace(/\/+$/, "");
+  if (path === "admin") return <Admin />;
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
