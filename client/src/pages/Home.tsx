@@ -120,7 +120,7 @@ function Hero() {
         <div className="reveal">
           <span className="eyebrow">
             <Sparkles className="size-3.5" />
-            {site.brandAr} — تنظيم حفلات وديكور
+            تنظيم حفلات وديكور — الإسكندرية
           </span>
 
           <h1 className="mt-5 font-display text-[2.1rem] leading-[1.25] text-plum sm:text-5xl lg:text-[3.4rem]">
@@ -181,7 +181,7 @@ function Hero() {
             <img
               src={heroImage}
               alt="كوشة أفراح من تنفيذ Land of Balloons في الإسكندرية"
-              className="aspect-[4/3.4] w-full object-cover"
+              className="aspect-[4/3] w-full object-contain"
               loading="eager"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-plum/70 to-transparent p-4 pt-14">
@@ -219,13 +219,18 @@ function Hero() {
             <a
               key={item.src}
               href="#gallery"
-              className="group relative shrink-0 overflow-hidden rounded-2xl border border-white/70 shadow-sm"
+              className="group relative h-28 w-[5.5rem] shrink-0 overflow-hidden rounded-2xl border border-white/70 bg-plum/10 shadow-sm sm:h-32 sm:w-24"
             >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 scale-110 bg-cover bg-center opacity-80 blur-md"
+                style={{ backgroundImage: `url(${item.src})` }}
+              />
               <img
                 src={item.src}
                 alt={item.title}
                 loading="lazy"
-                className="h-28 w-[5.5rem] object-cover transition duration-500 group-hover:scale-105 sm:h-32 sm:w-24"
+                className="relative size-full object-contain transition duration-500 group-hover:scale-105"
               />
             </a>
           ))}
@@ -445,14 +450,19 @@ function Gallery() {
           {items.map(g => (
             <figure
               key={g.id}
-              className="group relative cursor-zoom-in overflow-hidden rounded-3xl border border-white/60 bg-secondary"
+              className="group relative cursor-zoom-in overflow-hidden rounded-3xl border border-plum/15 bg-gradient-to-br from-[#3C2241] to-[#221224]"
               onClick={() => setZoom(g.id)}
             >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 opacity-60"
+                style={{ background: "radial-gradient(120% 90% at 70% 10%, rgba(201,164,106,0.22), transparent 65%)" }}
+              />
               <img
                 src={g.src}
                 alt={g.title}
                 loading="lazy"
-                className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                className="relative aspect-[4/5] w-full object-contain p-2 transition duration-500 group-hover:scale-[1.02]"
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-plum/80 via-plum/25 to-transparent p-4 pt-12 text-white">
                 <p className="text-[0.8rem] font-bold leading-snug sm:text-sm">{g.title}</p>

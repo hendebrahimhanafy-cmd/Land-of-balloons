@@ -201,7 +201,7 @@ export default function Customizer() {
       ctx.textAlign = "right";
       ctx.fillStyle = "#ffffff";
       ctx.font = '600 42px "El Messiri", "Tajawal", serif';
-      ctx.fillText("Land of Balloons — أرض البالونات", W - 130, bandY + 66);
+      ctx.fillText("Land of Balloons", W - 130, bandY + 66);
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       ctx.font = '400 28px "Tajawal", sans-serif';
       ctx.fillText(`${style.label} • ${pack.label} • ${delivery.label}`, W - 130, bandY + 112);

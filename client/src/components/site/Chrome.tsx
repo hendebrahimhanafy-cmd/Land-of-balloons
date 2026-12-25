@@ -9,7 +9,7 @@ export function Logo({ compact = false, large = false }: { compact?: boolean; la
       {site.logoUrl ? (
         <img
           src={site.logoUrl}
-          alt={`${site.brandEn} — ${site.brandAr}`}
+          alt={site.brandEn}
           className={`${box} shrink-0 rounded-full object-cover shadow-sm ring-1 ring-black/5`}
         />
       ) : (
@@ -27,8 +27,8 @@ export function Logo({ compact = false, large = false }: { compact?: boolean; la
           {site.brandEn}
         </span>
         {!compact && (
-          <span className="mt-1 text-[0.62rem] font-semibold tracking-[0.18em] text-primary/70">
-            {site.brandAr}
+          <span className="mt-1 text-[0.58rem] font-semibold tracking-[0.2em] text-primary/70">
+            PARTY DECORE & MORE
           </span>
         )}
       </span>
