@@ -55,11 +55,11 @@ export type DecorStyle = {
 
 export const decorStyles: DecorStyle[] = [
   { id: "classic", label: "كلاسيك", desc: "قوس ناعم ودرابيه كريمي ولمسة ذهبي", multiplier: 1 },
-  { id: "modern", label: "مودرن", desc: "خطوط هندسية وبالونات أورجانيك", multiplier: 1.1 },
-  { id: "romantic", label: "رومانسي", desc: "ورود كتير وإضاءة دافية ودرابيه", multiplier: 1.2 },
-  { id: "boho", label: "بوهيمي", desc: "بامباس وخشب وألوان ترابية", multiplier: 1.05 },
-  { id: "kids", label: "كرتوني للأطفال", desc: "ألوان مرحة وكونفيتي ونجوم", multiplier: 0.95 },
-  { id: "luxe", label: "فخم", desc: "قوسين + نجف + شمع + إضاءة مسرحية", multiplier: 1.45 },
+  { id: "modern", label: "مودرن", desc: "خطوط هندسية وبالونات أورجانيك", multiplier: 1.05 },
+  { id: "romantic", label: "رومانسي", desc: "ورود كتير وإضاءة دافية ودرابيه", multiplier: 1.08 },
+  { id: "boho", label: "بوهيمي", desc: "بامباس وخشب وألوان ترابية", multiplier: 1 },
+  { id: "kids", label: "كرتوني للأطفال", desc: "ألوان مرحة وكونفيتي ونجوم", multiplier: 1 },
+  { id: "luxe", label: "فخم", desc: "قوسين + نجف + شمع + إضاءة مسرحية", multiplier: 1.15 },
 ];
 
 export type Palette = {
@@ -72,7 +72,7 @@ export type Palette = {
 export const palettes: Palette[] = [
   { id: "mauve", label: "موف كلاسيك", colors: ["#6B3F6F", "#C9A46A", "#EFE4F1"] },
   { id: "lilac", label: "ليلكي هادي", colors: ["#9B7FB8", "#E6D6F0", "#FBF6F1"] },
-  { id: "plum", label: "برقوقي فخم", colors: ["#4A2148", "#C9A46A", "#E8CFD8"] },
+  { id: "plum", label: "موف ملكي وذهبي", colors: ["#4A2148", "#C9A46A", "#E8CFD8"] },
   { id: "rose", label: "وردي رومانسي", colors: ["#C9748A", "#E9D3C3", "#C9A46A"] },
   { id: "sage", label: "سيج بوهيمي", colors: ["#7E9478", "#D9C3A5", "#F1E8DA"] },
   { id: "candy", label: "كاندي للأطفال", colors: ["#8C5FD1", "#F49AC1", "#FFD166"] },
@@ -102,12 +102,12 @@ export type ReadyDesign = {
 };
 
 export const readyDesigns: ReadyDesign[] = [
-  { id: "r1", title: "عيد ميلاد بنت — ليلكي", eventId: "birthday", styleId: "romantic", paletteId: "lilac", guests: 25, packageId: "basic", addons: ["cake"] },
-  { id: "r2", title: "سبوع بيبي — باستيل", eventId: "babyshower", styleId: "classic", paletteId: "lilac", guests: 20, packageId: "basic", addons: ["cake", "balloons"] },
-  { id: "r3", title: "خطوبة في البيت — وردي", eventId: "engagement", styleId: "romantic", paletteId: "rose", guests: 30, packageId: "premium", addons: ["flowers", "led"] },
-  { id: "r4", title: "عيد ميلاد ولد — كاندي", eventId: "birthday", styleId: "kids", paletteId: "candy", guests: 20, packageId: "premium", addons: ["cake", "gifts"] },
-  { id: "r5", title: "تخرج — كحلي وذهبي", eventId: "graduation", styleId: "modern", paletteId: "navy", guests: 40, packageId: "premium", addons: ["photo", "led"] },
-  { id: "r6", title: "فرح صغير — برقوقي فاخر", eventId: "wedding", styleId: "luxe", paletteId: "plum", guests: 80, packageId: "luxe", addons: ["flowers", "dj", "photo"] },
+  { id: "r1", title: "عيد ميلاد بنت — ليلكي", eventId: "birthday", styleId: "romantic", paletteId: "lilac", guests: 25, packageId: "basic", addons: [] },
+  { id: "r2", title: "سبوع بيبي — باستيل", eventId: "babyshower", styleId: "classic", paletteId: "lilac", guests: 20, packageId: "basic", addons: ["balloons"] },
+  { id: "r3", title: "خطوبة في البيت — وردي", eventId: "engagement", styleId: "romantic", paletteId: "rose", guests: 30, packageId: "basic", addons: ["led"] },
+  { id: "r4", title: "عيد ميلاد ولد — كاندي", eventId: "birthday", styleId: "kids", paletteId: "candy", guests: 20, packageId: "basic", addons: ["cake"] },
+  { id: "r5", title: "تخرج — كحلي وذهبي", eventId: "graduation", styleId: "modern", paletteId: "navy", guests: 40, packageId: "basic", addons: ["photo"] },
+  { id: "r6", title: "فرح صغير", eventId: "wedding", styleId: "classic", paletteId: "plum", guests: 60, packageId: "premium", addons: [] },
 ];
 
 export type Package = {

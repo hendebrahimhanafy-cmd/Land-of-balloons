@@ -107,22 +107,29 @@ const TABS: { id: TabId; num: string; label: string }[] = [
 function computeTotal(args: {
   eventBase: number;
   styleMul: number;
-  packMul: number;
+  packageId: PackageId;
   packFloor?: number;
   deliveryMul: number;
   guests: number;
   addonIds: string[];
   withAddons: boolean;
 }) {
-  const base =
-    Math.max(args.eventBase * args.styleMul * args.packMul, args.packFloor ?? 0) * args.deliveryMul;
-  const guestsExtra = args.withAddons ? Math.max(0, args.guests - 20) * 60 : 0;
+  const floor = args.packFloor ?? 1500;
+  let rawBase: number;
+  if (args.packageId === "basic") {
+    rawBase = Math.max(args.eventBase, floor) * args.styleMul;
+  } else if (args.packageId === "premium") {
+    rawBase = Math.max(floor, args.eventBase * 1.15) * args.styleMul;
+  } else {
+    rawBase = Math.max(floor, args.eventBase * 1.5) * Math.min(args.styleMul, 1.12);
+  }
+  const base = rawBase * args.deliveryMul;
   const addonsTotal = args.withAddons
     ? addOns
         .filter(a => args.addonIds.includes(a.id))
         .reduce((sum, a) => sum + (a.perGuest ? a.price * args.guests : a.price), 0)
     : 0;
-  return base + guestsExtra + addonsTotal;
+  return base + addonsTotal;
 }
 
 export default function Customizer({
@@ -138,9 +145,9 @@ export default function Customizer({
   const [colors, setColors] = useState<string[]>(["#6B3F6F", "#C9A46A", "#EFE4F1", "#D9A3B0"]);
   const [studio, setStudio] = useState<StudioState>(defaultStudioState);
   const [guests, setGuests] = useState(30);
-  const [packageId, setPackageId] = useState<PackageId>("premium");
+  const [packageId, setPackageId] = useState<PackageId>("basic");
   const [deliveryId, setDeliveryId] = useState("full");
-  const [selectedAddOns, setSelectedAddOns] = useState<string[]>(["cake", "photo"]);
+  const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -206,17 +213,17 @@ export default function Customizer({
       computeTotal({
         eventBase: event.base,
         styleMul: style.multiplier,
-        packMul: pack.multiplier,
+        packageId,
         packFloor: pack.floor,
         deliveryMul: delivery.multiplier,
         guests,
         addonIds: selectedAddOns,
         withAddons: isFullService,
       }),
-    [event, style, pack, delivery, guests, selectedAddOns, isFullService],
+    [event, style, packageId, pack, delivery, guests, selectedAddOns, isFullService],
   );
 
-  const low = Math.round((total * 0.92) / 50) * 50;
+  const low = Math.round(total / 50) * 50;
   const high = Math.round((total * 1.12) / 50) * 50;
 
   const summary = useMemo(() => {
@@ -408,7 +415,7 @@ export default function Customizer({
     const raw = computeTotal({
       eventBase: ev.base,
       styleMul: st.multiplier,
-      packMul: pk.multiplier,
+      packageId: p.packageId as PackageId,
       packFloor: pk.floor,
       deliveryMul: 1,
       guests: p.guests,

@@ -17,87 +17,87 @@
     }
   },
   "eventBases": {
-    "birthday": 1600,
-    "wedding": 6000,
-    "engagement": 2400,
-    "babyshower": 1300,
+    "birthday": 1500,
+    "wedding": 4500,
+    "engagement": 2500,
+    "babyshower": 1500,
     "graduation": 1500,
-    "corporate": 4500,
-    "other": 1800
+    "corporate": 3500,
+    "other": 1500
   },
   "addOns": [
     {
       "id": "cake",
       "label": "تورتة مناسبة",
-      "price": 700,
+      "price": 500,
       "emoji": "🎂"
     },
     {
       "id": "photo",
       "label": "تصوير فوتوغرافي",
-      "price": 900,
+      "price": 700,
       "emoji": "📸"
     },
     {
       "id": "video",
       "label": "فيديو ريلز",
-      "price": 1200,
+      "price": 900,
       "emoji": "🎥"
     },
     {
       "id": "dj",
       "label": "دي جي وصوتيات",
-      "price": 1200,
+      "price": 900,
       "emoji": "🎧"
     },
     {
       "id": "led",
       "label": "إضاءة LED ملونة",
-      "price": 600,
+      "price": 400,
       "emoji": "💡"
     },
     {
       "id": "flowers",
       "label": "حوطة ورود طبيعية",
-      "price": 900,
+      "price": 700,
       "emoji": "🌷"
     },
     {
       "id": "catering",
       "label": "ضيافة وبوفيه",
-      "price": 120,
+      "price": 90,
       "perGuest": true,
       "emoji": "🍽️"
     },
     {
       "id": "fountain",
       "label": "نافورة شوكولاتة",
-      "price": 900,
+      "price": 650,
       "emoji": "🍫"
     },
     {
       "id": "fireworks",
       "label": "ألعاب نارية باردة",
-      "price": 800,
+      "price": 600,
       "emoji": "🎆"
     },
     {
       "id": "gifts",
       "label": "توزيعات ضيوف",
-      "price": 20,
+      "price": 15,
       "perGuest": true,
       "emoji": "🎁"
     },
     {
       "id": "host",
       "label": "مقدّم حفلة",
-      "price": 1000,
+      "price": 700,
       "emoji": "🎤"
     },
     {
       "id": "balloons",
       "label": "بالونات إضافية",
-      "price": 400,
+      "price": 300,
       "emoji": "🎈"
     }
   ],
