@@ -1,9 +1,28 @@
-import { useMemo, useRef, useState } from "react";
-import { Check, Copy, Download, MessageCircle, Palette as PaletteIcon, Share2, Sparkles, Users } from "lucide-react";
-import { toast } from "sonner";
-import DecorationPreview, { type BackdropShape, type GarlandLayout } from "./DecorationPreview";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  asset,
+  Bookmark,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
+  Lamp,
+  Layers,
+  Maximize2,
+  MessageCircle,
+  Moon,
+  Palette as PaletteIcon,
+  Share2,
+  Shuffle,
+  Sparkles,
+  Sun,
+  Trash2,
+  Users,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
+import StudioCanvas, { type StudioCanvasHandle } from "./StudioCanvas";
+import {
   addOns,
   decorStyles,
   deliveryModes,
@@ -14,8 +33,58 @@ import {
   readyDesigns,
   waLink,
 } from "@/data/site";
+import {
+  backdropMaterials,
+  backdropShapes,
+  balloonDensities,
+  balloonFinishes,
+  balloonLayouts,
+  defaultStudioState,
+  floralModes,
+  frameFinishes,
+  furnitureModes,
+  rugStyles,
+  signStyles,
+  studioPatchForStyle,
+  venues,
+  type BackdropMaterialId,
+  type StudioState,
+} from "@/data/studio";
 
 type PackageId = "basic" | "premium" | "luxe";
+type TabId = "venue" | "backdrop" | "balloons" | "props" | "pricing";
+
+export interface ExternalPreset {
+  eventId: string;
+  styleId: string;
+  colors?: string[];
+  signText?: string;
+  nonce: number;
+}
+
+interface SavedDesign {
+  id: string;
+  name: string;
+  eventId: string;
+  styleId: string;
+  colors: string[];
+  studio: StudioState;
+  packageId: PackageId;
+  guests: number;
+  deliveryId: string;
+  selectedAddOns: string[];
+}
+
+const SAVED_KEY = "lob_saved_designs_v2";
+const MAX_COLORS = 6;
+
+const TABS: { id: TabId; num: string; label: string }[] = [
+  { id: "venue", num: "١", label: "المكان" },
+  { id: "backdrop", num: "٢", label: "الخامات" },
+  { id: "balloons", num: "٣", label: "البالونات" },
+  { id: "props", num: "٤", label: "التنسيق" },
+  { id: "pricing", num: "٥", label: "السعر" },
+];
 
 function computeTotal(args: {
   eventBase: number;
@@ -38,40 +107,75 @@ function computeTotal(args: {
   return base + guestsExtra + addonsTotal;
 }
 
-export default function Customizer() {
+export default function Customizer({
+  externalPreset,
+  onSummaryChange,
+}: {
+  externalPreset?: ExternalPreset | null;
+  onSummaryChange?: (summary: string) => void;
+}) {
+  const [tab, setTab] = useState<TabId>("venue");
   const [eventId, setEventId] = useState("birthday");
   const [styleId, setStyleId] = useState("classic");
   const [colors, setColors] = useState<string[]>(["#6B3F6F", "#C9A46A", "#EFE4F1", "#D9A3B0"]);
+  const [studio, setStudio] = useState<StudioState>(defaultStudioState);
   const [guests, setGuests] = useState(30);
   const [packageId, setPackageId] = useState<PackageId>("premium");
   const [deliveryId, setDeliveryId] = useState("full");
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>(["cake", "photo"]);
-  const [hasLights, setHasLights] = useState(true);
-  const [hasFlowers, setHasFlowers] = useState(true);
-  const [hasCake, setHasCake] = useState(true);
-  const [backdrop, setBackdrop] = useState<BackdropShape>("arch");
-  const [layout, setLayout] = useState<GarlandLayout>("full");
-  const [hasFoil, setHasFoil] = useState(true);
-  const [hasDrapes, setHasDrapes] = useState(true);
-  const [hasChairs, setHasChairs] = useState(true);
-  const [hasCarpet, setHasCarpet] = useState(false);
-  const [hasStringLights, setHasStringLights] = useState(false);
-  const [hasColoredLights, setHasColoredLights] = useState(false);
-  const [hasCandles, setHasCandles] = useState(false);
-  const [hasNeon, setHasNeon] = useState(true);
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const previewRef = useRef<HTMLDivElement>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const [saved, setSaved] = useState<SavedDesign[]>(() => {
+    try {
+      const raw = localStorage.getItem(SAVED_KEY);
+      return raw ? (JSON.parse(raw) as SavedDesign[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const canvasRef = useRef<StudioCanvasHandle>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const patchStudio = (patch: Partial<StudioState>) => {
+    setStudio(prev => ({ ...prev, ...patch }));
+    setActivePreset(null);
+  };
+
+  // Handle gallery "صمّمي ديكور شبه ده" external trigger
+  useEffect(() => {
+    if (!externalPreset) return;
+    setEventId(externalPreset.eventId);
+    setStyleId(externalPreset.styleId);
+    if (externalPreset.colors?.length) setColors(externalPreset.colors);
+    const smart = studioPatchForStyle(externalPreset.styleId, externalPreset.eventId);
+    setStudio(prev => ({
+      ...prev,
+      ...smart,
+      ...(externalPreset.signText ? { signText: externalPreset.signText } : {}),
+    }));
+    setActivePreset(null);
+    setTab("backdrop");
+  }, [externalPreset]);
 
   const event = eventTypes.find(e => e.id === eventId) ?? eventTypes[0];
   const style = decorStyles.find(s => s.id === styleId) ?? decorStyles[0];
   const pack = packages.find(p => p.id === packageId) ?? packages[1];
   const delivery = deliveryModes.find(d => d.id === deliveryId) ?? deliveryModes[0];
-  const MAX_COLORS = 6;
-  const activePaletteIds = palettes.filter(p => p.colors.every(c => colors.includes(c))).map(p => p.id);
+  const venueInfo = venues.find(v => v.id === studio.venue) ?? venues[0];
+  const matInfo = backdropMaterials.find(m => m.id === studio.backdropMaterial) ?? backdropMaterials[0];
+  const secMatInfo = backdropMaterials.find(m => m.id === studio.secondaryMaterial) ?? backdropMaterials[2];
+  const shapeInfo = backdropShapes.find(s => s.id === studio.backdropShape) ?? backdropShapes[0];
+  const finishInfo = balloonFinishes.find(f => f.id === studio.balloonFinish) ?? balloonFinishes[0];
+  const layoutInfo = balloonLayouts.find(l => l.id === studio.layout) ?? balloonLayouts[0];
+  const furnInfo = furnitureModes.find(f => f.id === studio.furniture) ?? furnitureModes[0];
+  const floralInfo = floralModes.find(f => f.id === studio.florals) ?? floralModes[0];
 
+  const activePaletteIds = palettes.filter(p => p.colors.every(c => colors.includes(c))).map(p => p.id);
   const chosenAddOns = addOns.filter(a => selectedAddOns.includes(a.id));
   const isFullService = deliveryId === "full";
+  const hasSecondaryArch = studio.backdropShape === "doubleArch" || studio.backdropShape === "tripleArch";
 
   const total = useMemo(
     () =>
@@ -92,24 +196,87 @@ export default function Customizer() {
   const high = Math.round((total * 1.12) / 50) * 50;
 
   const summary = useMemo(() => {
+    const lights: string[] = [];
+    if (studio.hasUplights) lights.push("سبوتات دافية");
+    if (studio.hasStringLights) lights.push("سلسلة ليدات");
+    if (studio.hasChandelier) lights.push("نجفة كريستال");
+    if (studio.hasColoredLights) lights.push("إضاءة مسرحية ملونة");
+    if (studio.hasCandles) lights.push("شموع وشمعدانات");
+
+    const extras: string[] = [];
+    if (studio.hasCake && (studio.furniture === "plinths" || studio.furniture === "table")) extras.push("تورتة 3 أدوار");
+    if (studio.hasDesserts && (studio.furniture === "plinths" || studio.furniture === "table")) extras.push("ديسيرت بار");
+    if (studio.hasLanterns) extras.push("فوانيس وأقفاص ديكور");
+    if (studio.hasFoil) extras.push("بالونات فويل نجوم");
+    if (studio.hasHelium) extras.push("باقات هيليوم");
+    if (studio.marqueeNumber.trim()) extras.push(`رقم مضيء (${studio.marqueeNumber.trim()})`);
+    if (studio.rug !== "none") extras.push(rugStyles.find(r => r.id === studio.rug)?.label ?? "");
+
     const lines = [
       `أهلًا Land of Balloons 👋`,
-      `عايزة أعمل ${event.label} بستايل ${style.label}.`,
-      `الألوان المختارة: ${colors.join(" / ")}`,
-      `الباقة: ${pack.label} — عدد الضيوف: ${guests}`,
-      `طريقة التسليم: ${delivery.label}`,
-      isFullService && chosenAddOns.length
-        ? `إضافات: ${chosenAddOns.map(a => a.label).join("، ")}`
+      `صمّمت ديكور من الموقع ودي تفاصيله:`,
+      `• المناسبة: ${event.label} — ستايل ${style.label}`,
+      `• المكان: ${venueInfo.label}${studio.eveningMood ? " (إضاءة مسائية)" : ""}`,
+      `• الخلفية: ${shapeInfo.label}${studio.backdropShape !== "none" ? ` — خامة: ${matInfo.label}${hasSecondaryArch ? ` + ${secMatInfo.label}` : ""}` : ""}`,
+      studio.signStyle !== "none" && studio.signText.trim()
+        ? `• الكتابة على الخلفية: «${studio.signText.trim()}» (${signStyles.find(s => s.id === studio.signStyle)?.label})`
         : "",
-      `السعر التقديري اللي ظهرلي: ${egp(low)} – ${egp(high)}`,
-      `ممكن نبعت عرض السعر النهائي؟`,
+      `• البالونات: ${layoutInfo.label} — خامة: ${finishInfo.label} — الألوان: ${colors.join(" / ")}`,
+      `• الفرش والورد: ${furnInfo.label}${studio.florals !== "none" ? ` + ${floralInfo.label}` : ""}`,
+      lights.length ? `• الإضاءة: ${lights.join("، ")}` : "",
+      extras.length ? `• تفاصيل إضافية: ${extras.filter(Boolean).join("، ")}` : "",
+      `• الباقة: ${pack.label} — عدد الضيوف: ${guests} — التسليم: ${delivery.label}`,
+      isFullService && chosenAddOns.length ? `• خدمات إضافية: ${chosenAddOns.map(a => a.label).join("، ")}` : "",
+      `• السعر التقديري: ${egp(low)} – ${egp(high)}`,
+      `ممكن تأكيد التفاصيل وعرض السعر النهائي؟`,
     ];
     return lines.filter(Boolean).join("\n");
-  }, [event, style, colors, pack, guests, delivery, isFullService, chosenAddOns, low, high]);
+  }, [
+    event,
+    style,
+    venueInfo,
+    shapeInfo,
+    matInfo,
+    secMatInfo,
+    hasSecondaryArch,
+    layoutInfo,
+    finishInfo,
+    furnInfo,
+    floralInfo,
+    studio,
+    colors,
+    pack,
+    guests,
+    delivery,
+    isFullService,
+    chosenAddOns,
+    low,
+    high,
+  ]);
 
-  const toggleAddOn = (id: string) => {
+  useEffect(() => {
+    onSummaryChange?.(summary);
+  }, [summary, onSummaryChange]);
+
+  const selectEvent = (id: string) => {
+    setEventId(id);
     setActivePreset(null);
-    setSelectedAddOns(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
+    const smart = studioPatchForStyle(styleId, id);
+    setStudio(prev => ({
+      ...prev,
+      signText: smart.signText ?? prev.signText,
+      furniture: smart.furniture ?? prev.furniture,
+      hasCake: smart.hasCake ?? prev.hasCake,
+      hasDesserts: smart.hasDesserts ?? prev.hasDesserts,
+      hasLanterns: smart.hasLanterns ?? prev.hasLanterns,
+    }));
+  };
+
+  const selectStyle = (id: string) => {
+    setStyleId(id);
+    setActivePreset(null);
+    const smart = studioPatchForStyle(id, eventId);
+    setStudio(prev => ({ ...prev, ...smart }));
   };
 
   const applyPreset = (presetId: string) => {
@@ -122,9 +289,89 @@ export default function Customizer() {
     setPackageId(p.packageId as PackageId);
     setSelectedAddOns(p.addons);
     setDeliveryId("full");
+    setStudio(prev => ({ ...prev, ...studioPatchForStyle(p.styleId, p.eventId) }));
     setActivePreset(p.id);
     toast.success(`تم تحميل تصميم: ${p.title}`);
-    previewRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    stageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const randomizeInspire = () => {
+    const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
+    const pal = pick(palettes);
+    const pal2 = pick(palettes);
+    const mixedColors = Array.from(new Set([...pal.colors.slice(0, 2), pal2.colors[0], "#F7F1EB"])).slice(0, 4);
+    const st = pick(decorStyles);
+    const vn = pick(venues);
+    const mat = pick(backdropMaterials);
+    const mat2 = pick(backdropMaterials);
+    const sh = pick(backdropShapes.filter(s => s.id !== "none"));
+    const bf = pick(balloonFinishes);
+    const ly = pick(balloonLayouts);
+
+    setStyleId(st.id);
+    setColors(mixedColors);
+    setStudio(prev => ({
+      ...prev,
+      ...studioPatchForStyle(st.id, eventId),
+      venue: vn.id,
+      backdropShape: sh.id,
+      backdropMaterial: mat.id,
+      secondaryMaterial: mat2.id,
+      balloonFinish: bf.id,
+      layout: ly.id,
+    }));
+    setActivePreset(null);
+    toast.success("فكرة جديدة جاهزة — عدّلي عليها براحتك ✨");
+  };
+
+  const saveCurrentDesign = () => {
+    const entry: SavedDesign = {
+      id: `d_${Date.now()}`,
+      name: `${event.label} — ${matInfo.label}`,
+      eventId,
+      styleId,
+      colors,
+      studio,
+      packageId,
+      guests,
+      deliveryId,
+      selectedAddOns,
+    };
+    const next = [entry, ...saved].slice(0, 6);
+    setSaved(next);
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore quota */
+    }
+    toast.success("اتحفظ التصميم في قائمتك — تقدري ترجعيله في أي وقت");
+  };
+
+  const loadSavedDesign = (d: SavedDesign) => {
+    setEventId(d.eventId);
+    setStyleId(d.styleId);
+    setColors(d.colors);
+    setStudio(d.studio);
+    setPackageId(d.packageId);
+    setGuests(d.guests);
+    setDeliveryId(d.deliveryId);
+    setSelectedAddOns(d.selectedAddOns);
+    toast.success(`تم فتح: ${d.name}`);
+  };
+
+  const deleteSavedDesign = (id: string) => {
+    const next = saved.filter(s => s.id !== id);
+    setSaved(next);
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const toggleAddOn = (id: string) => {
+    setActivePreset(null);
+    setSelectedAddOns(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
   };
 
   const presetPrice = (p: (typeof readyDesigns)[number]) => {
@@ -147,100 +394,30 @@ export default function Customizer() {
   const copySummary = async () => {
     try {
       await navigator.clipboard.writeText(summary);
-      toast.success("تم نسخ ملخص التصميم");
+      toast.success("تم نسخ تفاصيل التصميم والخامات");
     } catch {
       toast.error("مش قادر أنسخ، جرّبي تاني");
     }
   };
 
   const shareDesign = async () => {
-    const svg = previewRef.current?.querySelector("svg");
-    if (!svg) return;
+    if (!canvasRef.current) return;
     setBusy(true);
     try {
-      await document.fonts.ready;
-      const clone = svg.cloneNode(true) as SVGSVGElement;
-      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-      const labelEl = clone.querySelector("text");
-      if (labelEl) labelEl.setAttribute("fill-opacity", "0");
-
-      const svgString = new XMLSerializer().serializeToString(clone);
-      const url = URL.createObjectURL(new Blob([svgString], { type: "image/svg+xml;charset=utf-8" }));
-      const img = new Image();
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error("svg"));
-        img.src = url;
+      const blob = await canvasRef.current.exportCard({
+        eventLabel: event.label,
+        styleLabel: style.label,
+        packLabel: pack.label,
+        deliveryLabel: delivery.label,
+        priceRange: `${low.toLocaleString("en-US")} – ${high.toLocaleString("en-US")} EGP`,
+        colors,
+        materialLabel: matInfo.label,
+        balloonFinishLabel: finishInfo.label,
+        venueLabel: venueInfo.label,
       });
-
-      const W = 1080;
-      const sceneH = Math.round((W * 620) / 900);
-      const H = sceneH + 190;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("canvas");
-
-      ctx.fillStyle = "#FBF6F1";
-      ctx.fillRect(0, 0, W, H);
-      ctx.drawImage(img, 0, 0, W, sceneH);
-
-      // اسم المناسبة على المشهد بخط الموقع
-      ctx.save();
-      ctx.direction = "rtl";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ffffff";
-      ctx.font = '600 64px "El Messiri", "Tajawal", serif';
-      ctx.shadowColor = colors[1] ?? colors[0];
-      ctx.shadowBlur = 22;
-      ctx.fillText(event.label, W / 2, sceneH * (352 / 620));
-      ctx.restore();
-
-      // شريط الهوية
-      const bandY = sceneH;
-      ctx.fillStyle = "#2C1630";
-      ctx.fillRect(0, bandY, W, H - bandY);
-      ctx.fillStyle = "#C9A46A";
-      ctx.fillRect(0, bandY, W, 4);
-
-      ctx.direction = "rtl";
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#ffffff";
-      ctx.font = '600 42px "El Messiri", "Tajawal", serif';
-      ctx.fillText("Land of Balloons", W - 130, bandY + 66);
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      ctx.font = '400 28px "Tajawal", sans-serif';
-      ctx.fillText(`${style.label} • ${pack.label} • ${delivery.label}`, W - 130, bandY + 112);
-      ctx.fillStyle = "#C9A46A";
-      ctx.font = '600 26px "Tajawal", sans-serif';
-      ctx.direction = "ltr";
-      ctx.textAlign = "right";
-      ctx.fillText(`${low.toLocaleString("en-US")} - ${high.toLocaleString("en-US")} EGP`, W - 130, bandY + 156);
-
-      try {
-        const logo = new Image();
-        logo.crossOrigin = "anonymous";
-        await new Promise<void>((resolve, reject) => {
-          logo.onload = () => resolve();
-          logo.onerror = () => reject(new Error("logo"));
-          logo.src = asset("/images/logo-icon.png");
-        });
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(78, bandY + 95, 52, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.drawImage(logo, 26, bandY + 43, 104, 104);
-        ctx.restore();
-      } catch {
-        /* اللوجو مش حرج */
-      }
-
-      const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, "image/png", 0.95));
-      URL.revokeObjectURL(url);
       if (!blob) throw new Error("blob");
 
-      const file = new File([blob], "land-of-balloons-design.png", { type: "image/png" });
+      const file = new File([blob], "land-of-balloons-studio-design.png", { type: "image/png" });
       const nav = navigator as Navigator & {
         canShare?: (data?: ShareData) => boolean;
         share?: (data: ShareData) => Promise<void>;
@@ -248,16 +425,17 @@ export default function Customizer() {
       if (nav.canShare?.({ files: [file] }) && nav.share) {
         await nav.share({
           files: [file],
-          text: `تصميمي من Land of Balloons: ${event.label} بستايل ${style.label}`,
+          text: `تصميمي من Land of Balloons: ${event.label} — ${matInfo.label}`,
         });
         toast.success("تم فتح المشاركة");
       } else {
+        const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "land-of-balloons-design.png";
+        link.href = url;
+        link.download = "land-of-balloons-studio-design.png";
         link.click();
-        URL.revokeObjectURL(link.href);
-        toast.success("تم تحميل صورة التصميم — جاهزة للستوري");
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast.success("تم تحميل صورة التصميم بجودة عالية — جاهزة لواتساب أو الستوري");
       }
     } catch {
       toast.error("مش قادر أعمل الصورة، جرّبي تاني");
@@ -266,73 +444,115 @@ export default function Customizer() {
     }
   };
 
+  const tabIndex = TABS.findIndex(t => t.id === tab);
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
-      {/* المعاينة */}
-      <div className="order-1 lg:sticky lg:top-24 lg:self-start">
-        <div className="card-soft overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-              <Sparkles className="size-4" />
-              معاينة حية
+    <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
+      {/* ==================== عمود المعاينة الفوتوغرافية ==================== */}
+      <div ref={stageRef} className="order-1 lg:sticky lg:top-24 lg:self-start">
+        <div className="card-soft overflow-hidden border-primary/15">
+          {/* شريط أدوات المعاينة */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-white/80 px-4 py-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-plum sm:text-sm">
+              <span className="inline-block size-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+              استوديو المعاينة الواقعية
             </div>
             <div className="flex items-center gap-1.5">
-              {colors.map(c => (
-                <span
-                  key={c}
-                  className="size-5 rounded-full ring-1 ring-black/5"
-                  style={{ backgroundColor: c }}
-                  title={c}
-                />
-              ))}
+              <button
+                type="button"
+                onClick={() => patchStudio({ eveningMood: !studio.eveningMood })}
+                title="تبديل إضاءة نهارية / مسائية"
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.68rem] font-bold transition ${
+                  studio.eveningMood
+                    ? "border-plum bg-plum text-gold"
+                    : "border-border bg-white text-plum hover:border-primary/40"
+                }`}
+              >
+                {studio.eveningMood ? <Moon className="size-3" /> : <Sun className="size-3 text-amber-500" />}
+                {studio.eveningMood ? "سهرة" : "نهار"}
+              </button>
+              <button
+                type="button"
+                onClick={randomizeInspire}
+                title="اقترحي عليّ تصميم عشوائي"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-white px-2.5 py-1 text-[0.68rem] font-bold text-primary transition hover:border-primary/40 hover:bg-primary/5"
+              >
+                <Shuffle className="size-3" />
+                فاجئني
+              </button>
+              <button
+                type="button"
+                onClick={saveCurrentDesign}
+                title="احفظي التصميم للمقارنة"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-white px-2.5 py-1 text-[0.68rem] font-bold text-plum transition hover:border-primary/40 hover:bg-primary/5"
+              >
+                <Bookmark className="size-3" />
+                احفظي
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoomed(true)}
+                aria-label="تكبير المعاينة"
+                className="grid size-7 place-items-center rounded-full border border-border bg-white text-plum transition hover:border-primary/40 hover:text-primary"
+              >
+                <Maximize2 className="size-3.5" />
+              </button>
             </div>
           </div>
 
-          <div ref={previewRef} className="relative aspect-[900/620] w-full bg-secondary/40">
-            <DecorationPreview
-              styleId={styleId}
+          {/* مشهد الكانفاس الواقعي */}
+          <div className="relative aspect-[4/3] w-full bg-plum/90">
+            <StudioCanvas
+              ref={canvasRef}
+              state={studio}
               colors={colors}
-              label={event.label}
-              backdrop={backdrop}
-              layout={layout}
-              hasLights={hasLights}
-              hasFlowers={hasFlowers}
-              hasCake={hasCake}
-              hasFoil={hasFoil}
-              hasDrapes={hasDrapes}
-              hasChairs={hasChairs}
-              hasCarpet={hasCarpet}
-              hasStringLights={hasStringLights}
-              hasColoredLights={hasColoredLights}
-              hasCandles={hasCandles}
-              hasNeon={hasNeon}
+              styleId={styleId}
+              ariaLabel={`معاينة ديكور ${event.label} بخامة ${matInfo.label}`}
             />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-2 bg-gradient-to-t from-black/45 to-transparent px-4 pb-3 pt-10 text-[0.7rem] text-white/95">
-              <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur">{event.emoji} {event.label}</span>
-              <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur">{style.label}</span>
-              <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur">{pack.label}</span>
+            {/* شريط مواصفات شفاف أنيق أسفل المشهد */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-3.5 pb-3 pt-10 text-[0.67rem] font-semibold text-white/95">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur-md">
+                  {venueInfo.label}
+                </span>
+                {studio.backdropShape !== "none" && (
+                  <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur-md">
+                    {matInfo.label}
+                  </span>
+                )}
+                <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur-md">
+                  {finishInfo.label}
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                {colors.map((c, idx) => (
+                  <span
+                    key={`${c}-${idx}`}
+                    className="size-4 rounded-full ring-1 ring-white/80"
+                    style={{ backgroundColor: c }}
+                  />
+                ))}
+              </div>
             </div>
           </div>
 
-          <p className="border-t border-border/60 bg-white/70 px-4 py-2 text-center text-[0.66rem] leading-relaxed text-muted-foreground">
-            المعاينة تقريبية بتتغير مع كل لون — وبعد ما تبعتيلنا التصميم، بنجهزلك موك أب واقعي على واتساب قبل التنفيذ.
-          </p>
-
-          <div className="grid grid-cols-3 gap-2 border-t border-border/70 p-3 text-center">
+          {/* شريط تحكم سريع تحت المشهد */}
+          <div className="grid grid-cols-4 gap-1.5 border-t border-border/70 bg-white/80 p-2.5 text-center">
             {[
-              { label: "إضاءة", value: hasLights, set: setHasLights },
-              { label: "ورود", value: hasFlowers, set: setHasFlowers },
-              { label: "تورتة", value: hasCake, set: setHasCake },
+              { label: "نجف كريستال", value: studio.hasChandelier, set: (v: boolean) => patchStudio({ hasChandelier: v }) },
+              { label: "سلسلة ليدات", value: studio.hasStringLights, set: (v: boolean) => patchStudio({ hasStringLights: v }) },
+              { label: "شموع", value: studio.hasCandles, set: (v: boolean) => patchStudio({ hasCandles: v }) },
+              { label: "تورتة", value: studio.hasCake, set: (v: boolean) => patchStudio({ hasCake: v }) },
             ].map(t => (
               <button
                 key={t.label}
                 type="button"
                 onClick={() => t.set(!t.value)}
                 aria-pressed={t.value}
-                className={`rounded-xl border px-2 py-2 text-xs font-semibold transition ${
+                className={`rounded-xl border px-1.5 py-2 text-[0.68rem] font-bold transition ${
                   t.value
-                    ? "border-primary/30 bg-primary/10 text-primary"
-                    : "border-border bg-white text-muted-foreground"
+                    ? "border-primary/35 bg-primary/10 text-primary"
+                    : "border-border bg-white text-muted-foreground hover:border-primary/30"
                 }`}
               >
                 {t.value ? "✓ " : ""}
@@ -342,23 +562,63 @@ export default function Customizer() {
           </div>
         </div>
 
-        {/* السعر */}
-        <div className="card-soft mt-4 p-5">
+        {/* التصاميم المحفوظة للمقارنة */}
+        {saved.length > 0 && (
+          <div className="card-soft mt-3 p-3.5">
+            <p className="mb-2 flex items-center gap-1.5 text-[0.72rem] font-bold text-plum">
+              <Bookmark className="size-3.5 text-gold" /> تصاميمك المحفوظة ({saved.length}) — دوسي للرجوع
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {saved.map(d => (
+                <div
+                  key={d.id}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white py-1 pe-1.5 ps-2.5 text-[0.68rem] font-semibold text-plum"
+                >
+                  <button type="button" onClick={() => loadSavedDesign(d)} className="flex items-center gap-1.5 hover:text-primary">
+                    <span className="flex">
+                      {d.colors.slice(0, 3).map((c, idx) => (
+                        <span
+                          key={`${c}-${idx}`}
+                          className="size-3 rounded-full ring-1 ring-white"
+                          style={{ backgroundColor: c, marginInlineStart: idx === 0 ? 0 : -4 }}
+                        />
+                      ))}
+                    </span>
+                    {d.name}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteSavedDesign(d.id)}
+                    aria-label="حذف"
+                    className="rounded-full p-0.5 text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="size-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* بطاقة السعر والإرسال */}
+        <div className="card-soft mt-4 border-primary/15 p-5">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground">السعر التقديري</p>
-              <p className="mt-1 font-display text-[1.2rem] font-bold leading-tight text-primary sm:text-2xl lg:text-[1.7rem]">
+              <p className="text-[0.72rem] font-semibold text-muted-foreground">
+                السعر التقديري ({pack.label} • {guests} ضيف)
+              </p>
+              <p className="mt-1 font-display text-[1.25rem] font-bold leading-tight text-primary sm:text-2xl lg:text-[1.72rem]">
                 {egp(low)} – {egp(high)}
               </p>
             </div>
-            <span className="rounded-full bg-accent px-3 py-1 text-[0.65rem] font-bold text-accent-foreground">
-              تقديري
+            <span className="rounded-full bg-gold/20 px-3 py-1 text-[0.66rem] font-bold text-plum">
+              {delivery.label}
             </span>
           </div>
-          <p className="mt-2 text-[0.72rem] leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-[0.71rem] leading-relaxed text-muted-foreground">
             {isFullService
-              ? "السعر بيتأثر بنوع المناسبة والستايل والباقة وعدد الضيوف والإضافات. العرض النهائي بنبعته بعد مراجعة المكان والتاريخ."
-              : `في وضع «${delivery.label}» السعر بيغطي التصميم والتجهيز فقط، من غير تنفيذ في المكان أو إضافات.`}
+              ? "خامات الخلفية والإضاءة بتساعدك تشوفي الشكل الحقيقي — والعرض النهائي بنبعته لك مكتوب بعد مراجعة المكان والتاريخ في إسكندرية."
+              : `في وضع «${delivery.label}» السعر بيغطي التصميم والتجهيز فقط بدون تنفيذ كامل في المكان.`}
           </p>
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -366,483 +626,968 @@ export default function Customizer() {
               href={waLink(summary)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground transition hover:brightness-110"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-md shadow-primary/20 transition hover:brightness-110"
             >
               <MessageCircle className="size-4" />
-              ابعت التصميم على واتساب
+              ابعتي التصميم على واتساب
             </a>
             <button
               type="button"
               onClick={shareDesign}
               disabled={busy}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-gold/90 px-4 py-3 text-sm font-bold text-plum transition hover:brightness-105 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-4 py-3 text-sm font-bold text-plum transition hover:brightness-105 disabled:opacity-60"
             >
               {busy ? <Download className="size-4 animate-pulse" /> : <Share2 className="size-4" />}
-              شاركي تصميمك
+              حمّلي / شاركي
             </button>
             <button
               type="button"
               onClick={copySummary}
-              aria-label="انسخ الملخص"
+              aria-label="انسخي الملخص"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-primary/25 bg-white px-4 py-3 text-sm font-bold text-primary transition hover:bg-primary/5"
             >
               <Copy className="size-4" />
-              <span className="sm:hidden">انسخ</span>
+              <span className="sm:hidden">انسخي</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* أدوات التخصيص */}
-      <div className="order-2 space-y-4">
-        <section className="card-soft p-4 sm:p-5">
-          <div className="mb-3 flex items-center gap-2">
-            <Sparkles className="size-4 text-primary" />
-            <h3 className="text-sm font-bold sm:text-base">مش عارفة تبدأي منين؟ جرّبي تصميم جاهز</h3>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {readyDesigns.map(p => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => applyPreset(p.id)}
-                className={`rounded-2xl border p-3 text-start transition ${
-                  activePreset === p.id
-                    ? "border-primary bg-primary/5 shadow-sm"
-                    : "border-border bg-white hover:border-primary/40"
-                }`}
-              >
-                <span className="block text-[0.78rem] font-bold text-plum">{p.title}</span>
-                <span className="mt-1 flex items-center justify-between gap-2">
-                  <span className="text-[0.68rem] font-semibold text-primary">
-                    من {egp(presetPrice(p))}
-                  </span>
-                  <span className="text-[0.65rem] font-bold text-muted-foreground">عايزة زي ده ←</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <Block step="1" title="نوع المناسبة">
-          <div className="flex flex-wrap gap-2">
-            {eventTypes.map(e => (
-              <button
-                key={e.id}
-                type="button"
-                onClick={() => {
-                  setEventId(e.id);
-                  setActivePreset(null);
-                }}
-                className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-                  eventId === e.id
-                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                    : "border-border bg-white text-foreground/80 hover:border-primary/40"
-                }`}
-              >
-                <span className="me-1">{e.emoji}</span>
-                {e.label}
-              </button>
-            ))}
-          </div>
-        </Block>
-
-        <Block step="2" title="ستايل الديكور">
-          <div className="grid grid-cols-2 gap-2">
-            {decorStyles.map(s => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  setStyleId(s.id);
-                  setActivePreset(null);
-                }}
-                className={`rounded-2xl border p-3 text-start transition ${
-                  styleId === s.id
-                    ? "border-primary bg-primary/5 shadow-sm"
-                    : "border-border bg-white hover:border-primary/40"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold">{s.label}</span>
-                  {styleId === s.id && <Check className="size-4 text-primary" />}
-                </div>
-                <p className="mt-1 text-[0.68rem] leading-relaxed text-muted-foreground">{s.desc}</p>
-              </button>
-            ))}
-          </div>
-        </Block>
-
-        <Block step="3" title="الألوان اللي بتحبيها" icon={<PaletteIcon className="size-4" />}>
-          <p className="mb-3 text-[0.72rem] leading-relaxed text-muted-foreground">
-            ابدئي ببلتة جاهزة، أو امزجي ألوان من أكتر من بلتة، أو حدّدي أي لون بنفسك — الألوان مفتوحة على بعضها.
-          </p>
-
-          <div className="grid grid-cols-2 gap-2">
-            {palettes.map(p => {
-              const active = activePaletteIds.includes(p.id);
+      {/* ==================== لوحة التحكم بالخامات (5 تبويبات منظمة) ==================== */}
+      <div className="order-2 flex flex-col gap-4">
+        {/* شريط التبويبات */}
+        <div className="card-soft p-2">
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+            {TABS.map(t => {
+              const active = tab === t.id;
               return (
-                <div
-                  key={p.id}
-                  className={`rounded-2xl border p-2.5 transition ${
-                    active ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-white"
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`flex items-center justify-center gap-1 rounded-2xl px-2 py-2.5 text-[0.72rem] font-bold transition ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "bg-transparent text-foreground/75 hover:bg-primary/8 hover:text-primary"
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setColors(p.colors);
-                      setActivePreset(null);
-                    }}
-                    className="flex w-full items-center gap-2 text-start"
+                  <span
+                    className={`grid size-4.5 shrink-0 place-items-center rounded-full text-[0.62rem] ${
+                      active ? "bg-white/20 text-white" : "bg-primary/10 text-primary"
+                    }`}
                   >
-                    <span className="flex shrink-0">
-                      {p.colors.map((c, i) => (
-                        <span
-                          key={c}
-                          className="size-5 rounded-full ring-2 ring-white"
-                          style={{ backgroundColor: c, marginInlineStart: i === 0 ? 0 : -8 }}
-                        />
-                      ))}
-                    </span>
-                    <span className="text-[0.72rem] font-semibold leading-tight">{p.label}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setColors(prev => Array.from(new Set([...prev, ...p.colors])).slice(0, MAX_COLORS));
-                      setActivePreset(null);
-                    }}
-                    className="mt-1.5 text-[0.62rem] font-bold text-primary/80 hover:text-primary"
-                  >
-                    + ضيفي ألوانها للمزيج
-                  </button>
-                </div>
+                    {t.num}
+                  </span>
+                  <span className="truncate">{t.label}</span>
+                </button>
               );
             })}
           </div>
+        </div>
 
-          <div className="mt-3 rounded-2xl border border-primary/15 bg-white/70 p-3">
-            <p className="text-[0.7rem] font-bold text-plum">
-              ألوانك الحالية <span className="text-muted-foreground">({colors.length} من {MAX_COLORS})</span>
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {colors.map((c, i) => (
-                <span key={`${c}-${i}`} className="relative inline-flex flex-col items-center">
-                  <input
-                    type="color"
-                    value={c}
-                    onChange={e => {
-                      const next = [...colors];
-                      next[i] = e.target.value;
-                      setColors(next);
-                      setActivePreset(null);
-                    }}
-                    aria-label={`اللون ${i + 1}`}
-                    className="size-9 cursor-pointer rounded-full border-2 border-white p-0 shadow-sm ring-1 ring-black/10"
-                    style={{ backgroundColor: c }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setColors(colors.filter((_, idx) => idx !== i))}
-                    aria-label="امسحي اللون"
-                    className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-plum text-[0.55rem] font-bold text-white"
-                  >
-                    ✕
-                  </button>
-                </span>
-              ))}
-              {colors.length < MAX_COLORS && (
-                <label className="grid size-9 cursor-pointer place-items-center rounded-full border border-dashed border-primary/40 text-primary">
-                  <span className="text-sm font-bold leading-none">+</span>
-                  <input
-                    type="color"
-                    value="#E9DCEF"
-                    onChange={e => setColors(prev => [...prev, e.target.value].slice(0, MAX_COLORS))}
-                    aria-label="ضيفي لون"
-                    className="sr-only"
-                  />
-                </label>
-              )}
-            </div>
-            <p className="mt-2 text-[0.62rem] text-muted-foreground">
-              دوسي على أي لون لتغييره، أو ✕ لمسحه.
-            </p>
-          </div>
-
-          <details className="mt-3 rounded-2xl border border-border bg-white/60 p-3">
-            <summary className="cursor-pointer text-[0.72rem] font-bold text-primary">
-              ألوان من كل البلتات — دوسي لتضيفي
-            </summary>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {Array.from(new Set(palettes.flatMap(p => p.colors))).map(c => {
-                const picked = colors.includes(c);
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() =>
-                      setColors(prev =>
-                        picked ? prev.filter(x => x !== c) : [...prev, c].slice(0, MAX_COLORS),
-                      )
-                    }
-                    aria-label={c}
-                    className={`size-7 rounded-full border-2 transition ${
-                      picked ? "border-plum scale-110" : "border-white hover:scale-105"
-                    }`}
-                    style={{ backgroundColor: c }}
-                  />
-                );
-              })}
-            </div>
-          </details>
-        </Block>
-
-        <Block step="4" title="التنسيق والإضاءة" icon={<Sparkles className="size-4" />}>
-          <p className="mb-3 text-[0.72rem] leading-relaxed text-muted-foreground">
-            نفس الألوان بتتغير شكلها حسب شكل الخلفية وتوزيع البالونات والإضاءة — جرّبي أكتر من شكل.
-          </p>
-
-          <p className="mb-1.5 text-[0.68rem] font-bold text-plum">شكل الخلفية</p>
-          <div className="flex flex-wrap gap-1.5">
-            {([
-              ["arch", "قوس"],
-              ["panel", "مستطيل"],
-              ["round", "دائري"],
-              ["organic", "بوهيمي"],
-              ["none", "بدون خلفية"],
-            ] as const).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setBackdrop(id)}
-                className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-semibold transition ${
-                  backdrop === id
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-white text-foreground/70 hover:border-primary/40"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <p className="mb-1.5 mt-3 text-[0.68rem] font-bold text-plum">توزيع البالونات</p>
-          <div className="flex flex-wrap gap-1.5">
-            {([
-              ["full", "قوس كامل"],
-              ["half", "نص قوس"],
-              ["wall", "حيطة بالونات"],
-              ["columns", "عمودين"],
-              ["floor", "على الأرض"],
-            ] as const).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setLayout(id)}
-                className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-semibold transition ${
-                  layout === id
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-white text-foreground/70 hover:border-primary/40"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <p className="mb-1.5 mt-3 text-[0.68rem] font-bold text-plum">الإضاءة</p>
-          <div className="flex flex-wrap gap-1.5">
-            {([
-              ["warm", "إضاءة دافية", hasLights, setHasLights],
-              ["string", "سلسلة ليدات", hasStringLights, setHasStringLights],
-              ["colored", "إضاءة ملوّنة", hasColoredLights, setHasColoredLights],
-              ["candles", "شموع", hasCandles, setHasCandles],
-              ["neon", "نيون الاسم", hasNeon, setHasNeon],
-            ] as const).map(([id, label, value, set]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => set(!value)}
-                className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-semibold transition ${
-                  value
-                    ? "border-gold bg-gold/20 text-plum"
-                    : "border-border bg-white text-foreground/50 hover:border-primary/40"
-                }`}
-              >
-                {value ? "✓ " : ""}
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <p className="mb-1.5 mt-3 text-[0.68rem] font-bold text-plum">تفاصيل إضافية</p>
-          <div className="flex flex-wrap gap-1.5">
-            {([
-              ["foil", "بالونات معدنية", hasFoil, setHasFoil],
-              ["drapes", "ستائر جانبية", hasDrapes, setHasDrapes],
-              ["chairs", "كراسي", hasChairs, setHasChairs],
-              ["carpet", "سجادة", hasCarpet, setHasCarpet],
-            ] as const).map(([id, label, value, set]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => set(!value)}
-                className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-semibold transition ${
-                  value
-                    ? "border-primary/60 bg-primary/10 text-primary"
-                    : "border-border bg-white text-foreground/50 hover:border-primary/40"
-                }`}
-              >
-                {value ? "✓ " : ""}
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <p className="mt-3 text-[0.62rem] leading-relaxed text-muted-foreground">
-            الخيارات دي بتغيّر شكل المعاينة بس — السعر بيتحدد من نوع المناسبة والستايل والباقة والتسليم.
-          </p>
-        </Block>
-
-        <Block step="5" title="طريقة التسليم">
-          <div className="space-y-2">
-            {deliveryModes.map(d => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setDeliveryId(d.id)}
-                className={`flex w-full items-start justify-between gap-3 rounded-2xl border p-3 text-start transition ${
-                  deliveryId === d.id
-                    ? "border-primary bg-primary/5 shadow-sm"
-                    : "border-border bg-white hover:border-primary/40"
-                }`}
-              >
-                <span>
-                  <span className="block text-[0.8rem] font-bold text-plum">{d.label}</span>
-                  <span className="mt-0.5 block text-[0.68rem] leading-relaxed text-muted-foreground">{d.desc}</span>
-                </span>
-                <span className="shrink-0 rounded-full bg-secondary px-2 py-1 text-[0.62rem] font-bold text-secondary-foreground">
-                  {d.id === "full" ? "الأكثر طلبًا" : d.id === "supervision" ? "بدون تنفيذ" : "أرخص"}
-                </span>
-              </button>
-            ))}
-          </div>
-        </Block>
-
-        <Block step="6" title="التفاصيل والميزانية">
-          <div className="space-y-4">
-            <div>
-              <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-                <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <Users className="size-3.5" /> عدد الضيوف
-                </span>
-                <span className="rounded-full bg-secondary px-2.5 py-0.5 text-secondary-foreground">{guests}</span>
-              </div>
-              <input
-                type="range"
-                min={10}
-                max={200}
-                step={5}
-                value={guests}
-                onChange={e => {
-                  setGuests(Number(e.target.value));
-                  setActivePreset(null);
-                }}
-                className="w-full accent-[#6B3F6F]"
-                aria-label="عدد الضيوف"
-              />
-              <div className="mt-1 flex justify-between text-[0.6rem] text-muted-foreground">
-                <span>10</span>
-                <span>200</span>
-              </div>
-            </div>
-
-            <div>
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">الباقة</p>
-              <div className="grid grid-cols-3 gap-2">
-                {packages.map(p => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setPackageId(p.id as PackageId);
-                      setActivePreset(null);
-                    }}
-                    className={`rounded-xl border px-2 py-2.5 text-center transition ${
-                      packageId === p.id
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-white text-foreground/80 hover:border-primary/40"
-                    }`}
-                  >
-                    <span className="block text-xs font-bold">{p.label.replace("باقة ", "")}</span>
-                    <span className={`mt-0.5 block text-[0.6rem] ${packageId === p.id ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
-                      {p.price}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={isFullService ? "" : "opacity-50"}>
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">
-                إضافات (اختياري) {isFullService ? "" : "— متاحة مع التنفيذ الكامل"}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {addOns.map(a => {
-                  const active = selectedAddOns.includes(a.id);
-                  return (
+        {/* محتوى التبويب الحالي */}
+        <div className="card-soft space-y-5 p-4 sm:p-6">
+          {/* ---------- TAB 1: المناسبة والمكان ---------- */}
+          {tab === "venue" && (
+            <>
+              <div>
+                <SectionLabel icon={<Sparkles className="size-4" />} title="اختاري نوع المناسبة" />
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {eventTypes.map(e => (
                     <button
-                      key={a.id}
+                      key={e.id}
                       type="button"
-                      disabled={!isFullService}
-                      onClick={() => toggleAddOn(a.id)}
-                      className={`rounded-full border px-2.5 py-1.5 text-[0.68rem] font-semibold transition ${
-                        active
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border bg-white text-foreground/70 hover:border-primary/40"
-                      } ${isFullService ? "" : "cursor-not-allowed"}`}
+                      onClick={() => selectEvent(e.id)}
+                      className={`rounded-full border px-3.5 py-2 text-xs font-bold transition ${
+                        eventId === e.id
+                          ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                          : "border-border bg-white text-foreground/80 hover:border-primary/40"
+                      }`}
                     >
-                      <span className="me-1">{a.emoji}</span>
-                      {a.label}
-                      <span className="ms-1 text-[0.6rem] opacity-70">
-                        {a.perGuest ? `+${a.price}/فرد` : `+${a.price}`}
+                      <span className="me-1">{e.emoji}</span>
+                      {e.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <SectionLabel title="المكان / القاعة (خلفية حقيقية)" subtitle="اختاري أقرب مكان لمناسبتك عشان تشوفي الديكور في إضاءته الطبيعية" />
+                <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {venues.map(v => {
+                    const active = studio.venue === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => patchStudio({ venue: v.id, eveningMood: v.dark })}
+                        className={`group overflow-hidden rounded-2xl border text-start transition ${
+                          active
+                            ? "border-primary ring-2 ring-primary/25"
+                            : "border-border bg-white hover:border-primary/40"
+                        }`}
+                      >
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-plum/10">
+                          <img
+                            src={v.img}
+                            alt={v.label}
+                            loading="lazy"
+                            className="size-full object-cover transition duration-500 group-hover:scale-105"
+                          />
+                          {active && (
+                            <span className="absolute end-2 top-2 grid size-5 place-items-center rounded-full bg-primary text-white shadow">
+                              <Check className="size-3" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-2">
+                          <span className="block text-[0.74rem] font-bold text-plum">{v.label}</span>
+                          <span className="block text-[0.62rem] text-muted-foreground">{v.desc}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <SectionLabel title="ستايل الديكور" />
+                <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {decorStyles.map(s => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => selectStyle(s.id)}
+                      className={`rounded-2xl border p-3 text-start transition ${
+                        styleId === s.id
+                          ? "border-primary bg-primary/5 shadow-sm"
+                          : "border-border bg-white hover:border-primary/40"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-plum">{s.label}</span>
+                        {styleId === s.id && <Check className="size-3.5 text-primary" />}
+                      </div>
+                      <p className="mt-1 text-[0.64rem] leading-relaxed text-muted-foreground">{s.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="border-t border-border/70 pt-4">
+                <SectionLabel title="مش عارفة تبدأي منين؟ تصاميم جاهزة بضغطة" />
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  {readyDesigns.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => applyPreset(p.id)}
+                      className={`rounded-2xl border p-3 text-start transition ${
+                        activePreset === p.id
+                          ? "border-primary bg-primary/5 shadow-sm"
+                          : "border-border bg-white hover:border-primary/40"
+                      }`}
+                    >
+                      <span className="block text-[0.76rem] font-bold text-plum">{p.title}</span>
+                      <span className="mt-1 flex items-center justify-between gap-2">
+                        <span className="text-[0.67rem] font-bold text-primary">من {egp(presetPrice(p))}</span>
+                        <span className="text-[0.64rem] font-bold text-muted-foreground">جرّبي ده ←</span>
                       </span>
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ---------- TAB 2: الخلفية والخامات ---------- */}
+          {tab === "backdrop" && (
+            <>
+              <div>
+                <SectionLabel icon={<Layers className="size-4" />} title="شكل الخلفية" />
+                <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {backdropShapes.map(sh => (
+                    <button
+                      key={sh.id}
+                      type="button"
+                      onClick={() => patchStudio({ backdropShape: sh.id })}
+                      className={`rounded-2xl border p-2.5 text-start transition ${
+                        studio.backdropShape === sh.id
+                          ? "border-primary bg-primary/6 shadow-sm"
+                          : "border-border bg-white hover:border-primary/40"
+                      }`}
+                    >
+                      <span className="block text-xs font-bold text-plum">{sh.label}</span>
+                      <span className="mt-0.5 block text-[0.62rem] text-muted-foreground">{sh.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {studio.backdropShape !== "none" && (
+                <>
+                  <div>
+                    <SectionLabel
+                      title="خامة الخلفية الأساسية (8 خامات حقيقية)"
+                      subtitle="الخامات القابلة للتلوين بتاخد أول لون من اختياراتك تلقائيًا"
+                    />
+                    <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {backdropMaterials.map(m => {
+                        const active = studio.backdropMaterial === m.id;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => patchStudio({ backdropMaterial: m.id })}
+                            className={`overflow-hidden rounded-2xl border text-start transition ${
+                              active
+                                ? "border-primary ring-2 ring-primary/25"
+                                : "border-border bg-white hover:border-primary/40"
+                            }`}
+                          >
+                            <div className="relative h-14 w-full overflow-hidden bg-secondary">
+                              {m.tex ? (
+                                <img src={m.tex} alt={m.label} loading="lazy" className="size-full object-cover" />
+                              ) : (
+                                <span className="block size-full" style={{ background: m.swatchBg }} />
+                              )}
+                              {m.id === "oakwood" && (
+                                <span className="absolute inset-0 bg-[#b88652]/55 mix-blend-multiply" />
+                              )}
+                              {m.tintable && m.tex && (
+                                <span
+                                  className="absolute inset-0 opacity-65 mix-blend-multiply"
+                                  style={{ backgroundColor: colors[0] ?? "#6B3F6F" }}
+                                />
+                              )}
+                              {active && (
+                                <span className="absolute end-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-white shadow">
+                                  <Check className="size-3" />
+                                </span>
+                              )}
+                            </div>
+                            <div className="p-2">
+                              <span className="block text-[0.7rem] font-bold leading-tight text-plum">{m.label}</span>
+                              <span className="mt-0.5 block text-[0.58rem] leading-snug text-muted-foreground">
+                                {m.desc}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {hasSecondaryArch && (
+                    <div>
+                      <SectionLabel title="خامة القوس الثانوي / الجانبي" subtitle="امزجي خامتين مختلفتين زي قطيفة + رخام أو خشب + شيمر" />
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {backdropMaterials.map(m => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => patchStudio({ secondaryMaterial: m.id as BackdropMaterialId })}
+                            className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-bold transition ${
+                              studio.secondaryMaterial === m.id
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border bg-white text-foreground/75 hover:border-primary/40"
+                            }`}
+                          >
+                            {m.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <SectionLabel title="إطار الخلفية" />
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {frameFinishes.map(f => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => patchStudio({ frameFinish: f.id })}
+                          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+                            studio.frameFinish === f.id
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "border-border bg-white text-foreground/75 hover:border-primary/40"
+                          }`}
+                        >
+                          {f.id !== "none" && (
+                            <span
+                              className="size-3.5 rounded-full ring-1 ring-black/15"
+                              style={{ backgroundColor: f.color }}
+                            />
+                          )}
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* الكتابة المخصصة على الخلفية */}
+              <div className="rounded-2xl border border-primary/15 bg-secondary/35 p-3.5">
+                <SectionLabel
+                  title="الكتابة على الخلفية (الاسم أو الجملة)"
+                  subtitle="اكتبي أي اسم أو جملة بالعربي أو الإنجليزي وشوفيها نيون أو أكريليك ذهبي"
+                />
+                <input
+                  type="text"
+                  maxLength={32}
+                  value={studio.signText}
+                  onChange={e => patchStudio({ signText: e.target.value })}
+                  placeholder="مثال: عيد ميلاد سارة / Happily Ever After"
+                  className="input mt-2.5 bg-white"
+                />
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {signStyles.map(ss => (
+                    <button
+                      key={ss.id}
+                      type="button"
+                      onClick={() => patchStudio({ signStyle: ss.id })}
+                      className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-bold transition ${
+                        studio.signStyle === ss.id
+                          ? "border-gold bg-gold/25 text-plum"
+                          : "border-border bg-white text-foreground/70 hover:border-primary/40"
+                      }`}
+                    >
+                      {ss.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ---------- TAB 3: البالونات والألوان ---------- */}
+          {tab === "balloons" && (
+            <>
+              <div>
+                <SectionLabel icon={<PaletteIcon className="size-4" />} title="خامة البالونات (5 خامات)" />
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  {balloonFinishes.map(f => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => patchStudio({ balloonFinish: f.id })}
+                      className={`rounded-2xl border p-2.5 text-start transition ${
+                        studio.balloonFinish === f.id
+                          ? "border-primary bg-primary/6 shadow-sm"
+                          : "border-border bg-white hover:border-primary/40"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-plum">{f.label}</span>
+                        {studio.balloonFinish === f.id && <Check className="size-3.5 text-primary" />}
+                      </div>
+                      <span className="mt-0.5 block text-[0.63rem] text-muted-foreground">{f.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-[1.3fr_0.7fr]">
+                <div>
+                  <SectionLabel title="توزيع البالونات" />
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {balloonLayouts.map(l => (
+                      <button
+                        key={l.id}
+                        type="button"
+                        onClick={() => patchStudio({ layout: l.id })}
+                        className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-bold transition ${
+                          studio.layout === l.id
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-white text-foreground/75 hover:border-primary/40"
+                        }`}
+                      >
+                        {l.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <SectionLabel title="الكثافة" />
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {balloonDensities.map(d => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => patchStudio({ density: d.id })}
+                        className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-bold transition ${
+                          studio.density === d.id
+                            ? "border-primary bg-primary/15 text-primary"
+                            : "border-border bg-white text-foreground/75 hover:border-primary/40"
+                        }`}
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* الألوان المفتوحة */}
+              <div className="border-t border-border/70 pt-4">
+                <SectionLabel
+                  title="ألوان الديكور (مفتوحة لحد 6 ألوان)"
+                  subtitle="اختاري بلتة، أو امزجي ألوان من أكتر من بلتة، أو حدّدي أي درجة بنفسك — أول لون بيأثر كمان على خامة الخلفية"
+                />
+                <div className="mt-2.5 rounded-2xl border border-primary/15 bg-secondary/30 p-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {colors.map((c, i) => (
+                      <span key={`${c}-${i}`} className="relative inline-flex flex-col items-center">
+                        <input
+                          type="color"
+                          value={c}
+                          onChange={e => {
+                            const next = [...colors];
+                            next[i] = e.target.value;
+                            setColors(next);
+                            setActivePreset(null);
+                          }}
+                          aria-label={`اللون ${i + 1}`}
+                          className="size-10 cursor-pointer rounded-full border-2 border-white p-0 shadow-sm ring-1 ring-black/10"
+                          style={{ backgroundColor: c }}
+                        />
+                        {colors.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setColors(colors.filter((_, idx) => idx !== i))}
+                            aria-label="امسحي اللون"
+                            className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-plum text-[0.55rem] font-bold text-white"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </span>
+                    ))}
+                    {colors.length < MAX_COLORS && (
+                      <label className="grid size-10 cursor-pointer place-items-center rounded-full border-2 border-dashed border-primary/40 bg-white text-primary transition hover:border-primary">
+                        <span className="text-base font-bold leading-none">+</span>
+                        <input
+                          type="color"
+                          value="#E9DCEF"
+                          onChange={e => setColors(prev => [...prev, e.target.value].slice(0, MAX_COLORS))}
+                          aria-label="ضيفي لون"
+                          className="sr-only"
+                        />
+                      </label>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {palettes.map(p => {
+                    const active = activePaletteIds.includes(p.id);
+                    return (
+                      <div
+                        key={p.id}
+                        className={`rounded-2xl border p-2.5 transition ${
+                          active ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-white"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setColors(p.colors);
+                            setActivePreset(null);
+                          }}
+                          className="flex w-full items-center gap-2 text-start"
+                        >
+                          <span className="flex shrink-0">
+                            {p.colors.map((c, i) => (
+                              <span
+                                key={c}
+                                className="size-5 rounded-full ring-2 ring-white"
+                                style={{ backgroundColor: c, marginInlineStart: i === 0 ? 0 : -7 }}
+                              />
+                            ))}
+                          </span>
+                          <span className="text-[0.72rem] font-bold leading-tight text-plum">{p.label}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setColors(prev => Array.from(new Set([...prev, ...p.colors])).slice(0, MAX_COLORS));
+                            setActivePreset(null);
+                          }}
+                          className="mt-1 text-[0.62rem] font-bold text-primary/80 hover:text-primary"
+                        >
+                          + امزجي ألوانها مع ألواني
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <details className="mt-2.5 rounded-2xl border border-border bg-white/70 p-3">
+                  <summary className="cursor-pointer text-[0.72rem] font-bold text-primary">
+                    درجات سريعة من كل البلتات — دوسي للإضافة
+                  </summary>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {Array.from(
+                      new Set([
+                        ...palettes.flatMap(p => p.colors),
+                        "#FFFFFF",
+                        "#F7E7CE",
+                        "#E8B4B8",
+                        "#2C1630",
+                        "#111111",
+                        "#A67C52",
+                      ]),
+                    ).map(c => {
+                      const picked = colors.includes(c);
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() =>
+                            setColors(prev =>
+                              picked
+                                ? prev.length > 1
+                                  ? prev.filter(x => x !== c)
+                                  : prev
+                                : [...prev, c].slice(0, MAX_COLORS),
+                            )
+                          }
+                          aria-label={c}
+                          className={`size-7 rounded-full border-2 shadow-sm transition ${
+                            picked ? "scale-110 border-plum" : "border-white hover:scale-105"
+                          }`}
+                          style={{ backgroundColor: c }}
+                        />
+                      );
+                    })}
+                  </div>
+                </details>
+              </div>
+
+              {/* إضافات البالونات والرقم المضيء */}
+              <div className="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2">
+                <div>
+                  <SectionLabel title="إكسسوارات بالونات" />
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <ToggleChip
+                      label="نجوم فويل منفجرة"
+                      active={studio.hasFoil}
+                      onClick={() => patchStudio({ hasFoil: !studio.hasFoil })}
+                    />
+                    <ToggleChip
+                      label="باقات هيليوم طايرة"
+                      active={studio.hasHelium}
+                      onClick={() => patchStudio({ hasHelium: !studio.hasHelium })}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <SectionLabel title="رقم مضيء بلمبات (اختياري)" />
+                  <div className="mt-2 flex items-center gap-2">
+                    <input
+                      type="text"
+                      maxLength={4}
+                      dir="ltr"
+                      value={studio.marqueeNumber}
+                      onChange={e => patchStudio({ marqueeNumber: e.target.value.replace(/[^0-9A-Za-z]/g, "") })}
+                      placeholder="مثال: 1 أو 5 أو 18"
+                      className="input h-9 text-center text-xs font-bold"
+                    />
+                    {studio.marqueeNumber && (
+                      <button
+                        type="button"
+                        onClick={() => patchStudio({ marqueeNumber: "" })}
+                        className="rounded-full border border-border px-2.5 py-1.5 text-[0.68rem] font-bold text-muted-foreground hover:text-plum"
+                      >
+                        مسح
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ---------- TAB 4: الفرش والورد والإضاءة ---------- */}
+          {tab === "props" && (
+            <>
+              <div>
+                <SectionLabel title="فرش المنتصف (اسطوانات / كوشة / طاولة)" />
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  {furnitureModes.map(f => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => patchStudio({ furniture: f.id })}
+                      className={`rounded-2xl border p-2.5 text-start transition ${
+                        studio.furniture === f.id
+                          ? "border-primary bg-primary/6 shadow-sm"
+                          : "border-border bg-white hover:border-primary/40"
+                      }`}
+                    >
+                      <span className="block text-xs font-bold text-plum">{f.label}</span>
+                      <span className="mt-0.5 block text-[0.62rem] text-muted-foreground">{f.desc}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {(studio.furniture === "plinths" || studio.furniture === "table") && (
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <ToggleChip
+                      label="تورتة فاخرة 3 أدوار"
+                      active={studio.hasCake}
+                      onClick={() => patchStudio({ hasCake: !studio.hasCake })}
+                    />
+                    <ToggleChip
+                      label="ستاند كب كيك وماكرون"
+                      active={studio.hasDesserts}
+                      onClick={() => patchStudio({ hasDesserts: !studio.hasDesserts })}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <SectionLabel title="الورود والخامات الطبيعية" />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {floralModes.map(f => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => patchStudio({ florals: f.id })}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+                        studio.florals === f.id
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-white text-foreground/75 hover:border-primary/40"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <SectionLabel title="خامة الأرضية / الممر" />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {rugStyles.map(r => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => patchStudio({ rug: r.id })}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                        studio.rug === r.id
+                          ? "border-primary bg-primary/15 text-primary"
+                          : "border-border bg-white text-foreground/75 hover:border-primary/40"
+                      }`}
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <SectionLabel title="ديكورات أرضية فخمة" />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <ToggleChip
+                    label="فوانيس وأقفاص عرايس"
+                    active={studio.hasLanterns}
+                    onClick={() => patchStudio({ hasLanterns: !studio.hasLanterns })}
+                  />
+                  <ToggleChip
+                    label="شموع وشمعدانات زجاج"
+                    active={studio.hasCandles}
+                    onClick={() => patchStudio({ hasCandles: !studio.hasCandles })}
+                  />
+                  <ToggleChip
+                    label="فازات بامباس جانبية"
+                    active={studio.hasPampasVases}
+                    onClick={() => patchStudio({ hasPampasVases: !studio.hasPampasVases })}
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-gold/40 bg-gradient-to-br from-white to-lilac/25 p-3.5">
+                <SectionLabel icon={<Lamp className="size-4 text-gold" />} title="استوديو الإضاءة والأجواء" />
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <ToggleChip
+                    gold
+                    label="نجفة كريستال فاخرة"
+                    active={studio.hasChandelier}
+                    onClick={() => patchStudio({ hasChandelier: !studio.hasChandelier })}
+                  />
+                  <ToggleChip
+                    gold
+                    label="سبوتات دافية"
+                    active={studio.hasUplights}
+                    onClick={() => patchStudio({ hasUplights: !studio.hasUplights })}
+                  />
+                  <ToggleChip
+                    gold
+                    label="سلسلة ليدات"
+                    active={studio.hasStringLights}
+                    onClick={() => patchStudio({ hasStringLights: !studio.hasStringLights })}
+                  />
+                  <ToggleChip
+                    gold
+                    label="إضاءة مسرحية ملوّنة"
+                    active={studio.hasColoredLights}
+                    onClick={() => patchStudio({ hasColoredLights: !studio.hasColoredLights })}
+                  />
+                  <ToggleChip
+                    gold
+                    label="إضاءة سهرة رومانسية"
+                    active={studio.eveningMood}
+                    onClick={() => patchStudio({ eveningMood: !studio.eveningMood })}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ---------- TAB 5: الباقة والتسليم والسعر ---------- */}
+          {tab === "pricing" && (
+            <>
+              <div>
+                <SectionLabel title="طريقة التسليم" />
+                <div className="mt-2.5 space-y-2">
+                  {deliveryModes.map(d => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => setDeliveryId(d.id)}
+                      className={`flex w-full items-start justify-between gap-3 rounded-2xl border p-3 text-start transition ${
+                        deliveryId === d.id
+                          ? "border-primary bg-primary/5 shadow-sm"
+                          : "border-border bg-white hover:border-primary/40"
+                      }`}
+                    >
+                      <span>
+                        <span className="block text-[0.8rem] font-bold text-plum">{d.label}</span>
+                        <span className="mt-0.5 block text-[0.68rem] leading-relaxed text-muted-foreground">{d.desc}</span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-secondary px-2 py-1 text-[0.62rem] font-bold text-secondary-foreground">
+                        {d.id === "full" ? "الأكثر طلبًا" : d.id === "supervision" ? "بدون تنفيذ" : "أوفر"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between text-xs font-bold">
+                  <span className="flex items-center gap-1.5 text-plum">
+                    <Users className="size-3.5 text-primary" /> عدد الضيوف التقريبي
+                  </span>
+                  <span className="rounded-full bg-primary/10 px-3 py-0.5 text-primary">{guests} ضيف</span>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={200}
+                  step={5}
+                  value={guests}
+                  onChange={e => {
+                    setGuests(Number(e.target.value));
+                    setActivePreset(null);
+                  }}
+                  className="w-full accent-[#6B3F6F]"
+                  aria-label="عدد الضيوف"
+                />
+                <div className="mt-1 flex justify-between text-[0.62rem] text-muted-foreground">
+                  <span>10 ضيوف</span>
+                  <span>100 ضيف</span>
+                  <span>200 ضيف</span>
+                </div>
+              </div>
+
+              <div>
+                <SectionLabel title="مستوى الباقة" />
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {packages.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setPackageId(p.id as PackageId);
+                        setActivePreset(null);
+                      }}
+                      className={`rounded-2xl border px-2 py-3 text-center transition ${
+                        packageId === p.id
+                          ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                          : "border-border bg-white text-foreground/80 hover:border-primary/40"
+                      }`}
+                    >
+                      <span className="block text-xs font-bold">{p.label.replace("باقة ", "")}</span>
+                      <span
+                        className={`mt-1 block text-[0.62rem] ${
+                          packageId === p.id ? "text-primary-foreground/85" : "text-muted-foreground"
+                        }`}
+                      >
+                        {p.price}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={isFullService ? "" : "opacity-50"}>
+                <SectionLabel
+                  title={`خدمات إضافية (اختياري)${isFullService ? "" : " — مع التنفيذ الكامل"}`}
+                />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {addOns.map(a => {
+                    const active = selectedAddOns.includes(a.id);
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        disabled={!isFullService}
+                        onClick={() => toggleAddOn(a.id)}
+                        className={`rounded-full border px-2.5 py-1.5 text-[0.69rem] font-semibold transition ${
+                          active
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border bg-white text-foreground/75 hover:border-primary/40"
+                        } ${isFullService ? "" : "cursor-not-allowed"}`}
+                      >
+                        <span className="me-1">{a.emoji}</span>
+                        {a.label}
+                        <span className="ms-1 text-[0.6rem] opacity-70">
+                          {a.perGuest ? `+${a.price}/فرد` : `+${a.price}`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* أزرار التنقل بين خطوات الاستوديو */}
+          <div className="flex items-center justify-between border-t border-border/70 pt-4">
+            <button
+              type="button"
+              disabled={tabIndex === 0}
+              onClick={() => setTab(TABS[Math.max(0, tabIndex - 1)].id)}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-white px-4 py-2 text-xs font-bold text-plum transition hover:border-primary/40 disabled:opacity-35"
+            >
+              <ChevronRight className="size-3.5" />
+              السابق
+            </button>
+            <span className="text-[0.68rem] font-semibold text-muted-foreground">
+              خطوة {tabIndex + 1} من {TABS.length}
+            </span>
+            <button
+              type="button"
+              disabled={tabIndex === TABS.length - 1}
+              onClick={() => setTab(TABS[Math.min(TABS.length - 1, tabIndex + 1)].id)}
+              className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition hover:brightness-110 disabled:opacity-35"
+            >
+              التالي
+              <ChevronLeft className="size-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* نافذة تكبير المعاينة */}
+      {zoomed && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-plum/90 p-4 backdrop-blur-md"
+          onClick={() => setZoomed(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-4xl" onClick={e => e.stopPropagation()}>
+            <div className="overflow-hidden rounded-3xl border border-white/20 shadow-2xl">
+              <div className="aspect-[4/3] w-full">
+                <StudioCanvas
+                  state={studio}
+                  colors={colors}
+                  styleId={styleId}
+                  ariaLabel={`معاينة مكبرة لديكور ${event.label}`}
+                />
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-white">
+              <p className="text-sm font-bold">
+                {event.label} • {venueInfo.label} • {matInfo.label} • {finishInfo.label}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={shareDesign}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-plum"
+                >
+                  <Download className="size-3.5" /> حمّلي الصورة HD
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoomed(false)}
+                  aria-label="إغلاق"
+                  className="grid size-9 place-items-center rounded-full bg-white text-plum"
+                >
+                  <X className="size-4" />
+                </button>
               </div>
             </div>
           </div>
-        </Block>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function Block({
-  step,
-  title,
+function SectionLabel({
   icon,
-  children,
+  title,
+  subtitle,
 }: {
-  step: string;
-  title: string;
   icon?: React.ReactNode;
-  children: React.ReactNode;
+  title: string;
+  subtitle?: string;
 }) {
   return (
-    <section className="card-soft p-4 sm:p-5">
-      <div className="mb-3 flex items-center gap-2.5">
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-          {step}
-        </span>
-        <h3 className="flex items-center gap-1.5 text-sm font-bold sm:text-base">
-          {icon}
-          {title}
-        </h3>
-      </div>
-      {children}
-    </section>
+    <div>
+      <h3 className="flex items-center gap-1.5 text-xs font-bold text-plum sm:text-[0.84rem]">
+        {icon && <span className="text-primary">{icon}</span>}
+        {title}
+      </h3>
+      {subtitle && <p className="mt-0.5 text-[0.67rem] leading-relaxed text-muted-foreground">{subtitle}</p>}
+    </div>
+  );
+}
+
+function ToggleChip({
+  label,
+  active,
+  onClick,
+  gold = false,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+  gold?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-full border px-3 py-1.5 text-[0.7rem] font-bold transition ${
+        active
+          ? gold
+            ? "border-gold bg-gold/25 text-plum"
+            : "border-primary/50 bg-primary/12 text-primary"
+          : "border-border bg-white text-foreground/60 hover:border-primary/40"
+      }`}
+    >
+      {active ? "✓ " : "+ "}
+      {label}
+    </button>
   );
 }
