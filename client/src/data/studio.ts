@@ -10,10 +10,22 @@ export type BackdropMaterialId =
   | "greenery"
   | "marble"
   | "acrylic";
-export type BackdropShape = "arch" | "doubleArch" | "tripleArch" | "panel" | "round" | "none";
+export type BackdropShape =
+  | "doubleArch"
+  | "tripleArch"
+  | "squareFrame"
+  | "multiRect"
+  | "layeredMulti"
+  | "hollowCombo"
+  | "openRing"
+  | "panel"
+  | "hexagon"
+  | "arch"
+  | "round"
+  | "none";
 export type FrameFinish = "gold" | "silver" | "white" | "none";
 export type BalloonFinish = "mix" | "matte" | "chrome" | "pearl" | "confetti";
-export type GarlandLayout = "full" | "half" | "wall" | "columns" | "floor" | "ring";
+export type GarlandLayout = "full" | "half" | "wall" | "columns" | "floor" | "ring" | "none";
 export type BalloonDensity = "light" | "standard" | "lush";
 export type SignStyle = "warmNeon" | "colorNeon" | "goldAcrylic" | "none";
 export type FurnitureMode = "plinths" | "table" | "sofa" | "chairs" | "none";
@@ -37,6 +49,7 @@ export interface StudioState {
   hasDesserts: boolean;
   florals: FloralMode;
   hasFoil: boolean;
+  hasButterflies: boolean;
   hasHelium: boolean;
   hasPampasVases: boolean;
   hasLanterns: boolean;
@@ -173,11 +186,17 @@ export const backdropMaterials: {
 ];
 
 export const backdropShapes: { id: BackdropShape; label: string; desc: string }[] = [
-  { id: "doubleArch", label: "قوسين متداخلين", desc: "أشهر تصميم عصري بلونين" },
-  { id: "arch", label: "قوس كلاسيك", desc: "قوس واحد متناسق وأنيق" },
+  { id: "squareFrame", label: "كوشة / بوابة مربعة", desc: "برواز مربع بشيفون وستارة ليدات" },
+  { id: "multiRect", label: "3 باك دروب مربعات", desc: "3 بانلز متدرّجة جنب بعض" },
+  { id: "layeredMulti", label: "ميكس مربع + قوس", desc: "باك دروب مربع مع قوس متداخل" },
+  { id: "hollowCombo", label: "باك دروب + قوس مفرّغ", desc: "بانل رئيسي وقوس مفرّغ بالونات" },
+  { id: "panel", label: "باك دروب مربع واحد", desc: "بانل مربع/مستطيل عريض متناسق" },
+  { id: "openRing", label: "طوق بالونات مفرّغ", desc: "دايرة بالونات كاملة على شيفون" },
+  { id: "doubleArch", label: "قوسين متداخلين", desc: "أشهر تصميم عصري بخامتين" },
   { id: "tripleArch", label: "3 أقواس فخمة", desc: "عرض عريض للمناسبات الكبيرة" },
-  { id: "panel", label: "بانل مستطيل", desc: "مثالي للستائر والشيمر" },
-  { id: "round", label: "طوق دائري", desc: "دايرة كاملة رومانسية" },
+  { id: "hexagon", label: "برواز سداسي ذهبي", desc: "إطار سداسي هندسي بشيفون وورد" },
+  { id: "arch", label: "قوس كلاسيك", desc: "قوس واحد متناسق وأنيق" },
+  { id: "round", label: "طوق / دايرة كاملة", desc: "دايرة كاملة رومانسية" },
   { id: "none", label: "بدون خلفية", desc: "مباشرة على المكان أو البحر" },
 ];
 
@@ -203,6 +222,7 @@ export const balloonLayouts: { id: GarlandLayout; label: string }[] = [
   { id: "columns", label: "عمودين وقوس" },
   { id: "wall", label: "حيطة بالونات" },
   { id: "floor", label: "باقات أرضية" },
+  { id: "none", label: "بدون بالونات (ورد بس)" },
 ];
 
 export const balloonDensities: { id: BalloonDensity; label: string }[] = [
@@ -272,6 +292,7 @@ export const defaultStudioState: StudioState = {
   hasDesserts: true,
   florals: "white",
   hasFoil: true,
+  hasButterflies: false,
   hasHelium: false,
   hasPampasVases: false,
   hasLanterns: false,
@@ -329,12 +350,12 @@ export function studioPatchForStyle(styleId: string, eventId: string): Partial<S
   if (styleId === "romantic") {
     return {
       venue: isCouple ? "sea" : "ballroom",
-      backdropShape: "arch",
+      backdropShape: isCouple ? "squareFrame" : "arch",
       backdropMaterial: "chiffon",
       secondaryMaterial: "velvet",
       frameFinish: "gold",
       balloonFinish: "pearl",
-      layout: "full",
+      layout: isCouple ? "none" : "full",
       density: "standard",
       signText: defaultSign,
       signStyle: "warmNeon",
@@ -342,6 +363,7 @@ export function studioPatchForStyle(styleId: string, eventId: string): Partial<S
       hasCake: !isCouple,
       hasDesserts: !isCouple,
       florals: "blush",
+      hasButterflies: !isCouple,
       hasCandles: true,
       hasLanterns: isCouple,
       hasStringLights: true,
@@ -377,7 +399,7 @@ export function studioPatchForStyle(styleId: string, eventId: string): Partial<S
   if (styleId === "modern") {
     return {
       venue: "villa",
-      backdropShape: "doubleArch",
+      backdropShape: "layeredMulti",
       backdropMaterial: "fluted",
       secondaryMaterial: "marble",
       frameFinish: "gold",
@@ -400,7 +422,7 @@ export function studioPatchForStyle(styleId: string, eventId: string): Partial<S
   if (styleId === "kids") {
     return {
       venue: "villa",
-      backdropShape: "doubleArch",
+      backdropShape: "multiRect",
       backdropMaterial: "acrylic",
       secondaryMaterial: "fluted",
       frameFinish: "white",

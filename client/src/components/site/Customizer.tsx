@@ -48,6 +48,7 @@ import {
   studioPatchForStyle,
   venues,
   type BackdropMaterialId,
+  type BackdropShape,
   type StudioState,
 } from "@/data/studio";
 
@@ -175,7 +176,12 @@ export default function Customizer({
   const activePaletteIds = palettes.filter(p => p.colors.every(c => colors.includes(c))).map(p => p.id);
   const chosenAddOns = addOns.filter(a => selectedAddOns.includes(a.id));
   const isFullService = deliveryId === "full";
-  const hasSecondaryArch = studio.backdropShape === "doubleArch" || studio.backdropShape === "tripleArch";
+  const hasSecondaryArch =
+    studio.backdropShape === "doubleArch" ||
+    studio.backdropShape === "tripleArch" ||
+    studio.backdropShape === "multiRect" ||
+    studio.backdropShape === "layeredMulti" ||
+    studio.backdropShape === "hollowCombo";
 
   const total = useMemo(
     () =>
@@ -208,6 +214,7 @@ export default function Customizer({
     if (studio.hasDesserts && (studio.furniture === "plinths" || studio.furniture === "table")) extras.push("ديسيرت بار");
     if (studio.hasLanterns) extras.push("فوانيس وأقفاص ديكور");
     if (studio.hasFoil) extras.push("بالونات فويل نجوم");
+    if (studio.hasButterflies) extras.push("فراشات ذهبي 3D");
     if (studio.hasHelium) extras.push("باقات هيليوم");
     if (studio.marqueeNumber.trim()) extras.push(`رقم مضيء (${studio.marqueeNumber.trim()})`);
     if (studio.rug !== "none") extras.push(rugStyles.find(r => r.id === studio.rug)?.label ?? "");
@@ -221,7 +228,9 @@ export default function Customizer({
       studio.signStyle !== "none" && studio.signText.trim()
         ? `• الكتابة على الخلفية: «${studio.signText.trim()}» (${signStyles.find(s => s.id === studio.signStyle)?.label})`
         : "",
-      `• البالونات: ${layoutInfo.label} — خامة: ${finishInfo.label} — الألوان: ${colors.join(" / ")}`,
+      studio.layout === "none"
+        ? `• البالونات: بدون بالونات (ورد وخامات) — الألوان: ${colors.join(" / ")}`
+        : `• البالونات: ${layoutInfo.label} — خامة: ${finishInfo.label} — الألوان: ${colors.join(" / ")}`,
       `• الفرش والورد: ${furnInfo.label}${studio.florals !== "none" ? ` + ${floralInfo.label}` : ""}`,
       lights.length ? `• الإضاءة: ${lights.join("، ")}` : "",
       extras.length ? `• تفاصيل إضافية: ${extras.filter(Boolean).join("، ")}` : "",
@@ -306,7 +315,7 @@ export default function Customizer({
     const mat2 = pick(backdropMaterials);
     const sh = pick(backdropShapes.filter(s => s.id !== "none"));
     const bf = pick(balloonFinishes);
-    const ly = pick(balloonLayouts);
+    const ly = pick(balloonLayouts.filter(l => l.id !== "none"));
 
     setStyleId(st.id);
     setColors(mixedColors);
@@ -804,21 +813,28 @@ export default function Customizer({
           {tab === "backdrop" && (
             <>
               <div>
-                <SectionLabel icon={<Layers className="size-4" />} title="شكل الخلفية" />
+                <SectionLabel
+                  icon={<Layers className="size-4" />}
+                  title="شكل الباك دروب (مربع، متعدد، أقواس، سداسي، دائري)"
+                  subtitle="اختاري كوشة مربعة، 3 باك دروب مربعات جنب بعض، ميكس مربع وقوس، أو أقواس"
+                />
                 <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {backdropShapes.map(sh => (
                     <button
                       key={sh.id}
                       type="button"
                       onClick={() => patchStudio({ backdropShape: sh.id })}
-                      className={`rounded-2xl border p-2.5 text-start transition ${
+                      className={`flex items-start gap-2.5 rounded-2xl border p-2.5 text-start transition ${
                         studio.backdropShape === sh.id
                           ? "border-primary bg-primary/6 shadow-sm"
                           : "border-border bg-white hover:border-primary/40"
                       }`}
                     >
-                      <span className="block text-xs font-bold text-plum">{sh.label}</span>
-                      <span className="mt-0.5 block text-[0.62rem] text-muted-foreground">{sh.desc}</span>
+                      <BackdropShapeIcon shape={sh.id} active={studio.backdropShape === sh.id} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[0.74rem] font-bold leading-snug text-plum">{sh.label}</span>
+                        <span className="mt-0.5 block text-[0.6rem] leading-snug text-muted-foreground">{sh.desc}</span>
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -880,7 +896,7 @@ export default function Customizer({
 
                   {hasSecondaryArch && (
                     <div>
-                      <SectionLabel title="خامة القوس الثانوي / الجانبي" subtitle="امزجي خامتين مختلفتين زي قطيفة + رخام أو خشب + شيمر" />
+                      <SectionLabel title="خامة الباك دروب الجانبي / الثاني" subtitle="امزجي خامتين مختلفتين زي قطيفة + رخام أو خشب + شيمر أو زرع طبيعي" />
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {backdropMaterials.map(m => (
                           <button
@@ -1176,6 +1192,11 @@ export default function Customizer({
                       label="نجوم فويل منفجرة"
                       active={studio.hasFoil}
                       onClick={() => patchStudio({ hasFoil: !studio.hasFoil })}
+                    />
+                    <ToggleChip
+                      label="فراشات ذهبي 3D"
+                      active={studio.hasButterflies}
+                      onClick={() => patchStudio({ hasButterflies: !studio.hasButterflies })}
                     />
                     <ToggleChip
                       label="باقات هيليوم طايرة"
@@ -1589,5 +1610,94 @@ function ToggleChip({
       {active ? "✓ " : "+ "}
       {label}
     </button>
+  );
+}
+
+function BackdropShapeIcon({ shape, active }: { shape: BackdropShape; active: boolean }) {
+  const stroke = active ? "#6B3F6F" : "#7D6280";
+  const fillMain = active ? "rgba(107,63,111,0.18)" : "rgba(107,63,111,0.08)";
+  const fillSec = active ? "rgba(201,164,106,0.38)" : "rgba(201,164,106,0.22)";
+
+  return (
+    <svg
+      viewBox="0 0 36 30"
+      className="mt-0.5 h-7 w-8 shrink-0"
+      fill="none"
+      aria-hidden="true"
+    >
+      {shape === "squareFrame" && (
+        <>
+          <rect x="6" y="4" width="24" height="23" rx="1" fill={fillMain} stroke={stroke} strokeWidth="2.2" />
+          <path d="M8 5 C11 11 11 17 8 26 M28 5 C25 11 25 17 28 26" stroke={stroke} strokeWidth="1.2" opacity="0.65" />
+          <path d="M14 6v19 M18 6v19 M22 6v19" stroke="#C9A46A" strokeWidth="1" strokeDasharray="1.5 2.5" />
+        </>
+      )}
+      {shape === "multiRect" && (
+        <>
+          <rect x="2.5" y="9" width="10" height="18" rx="1.2" fill={fillSec} stroke={stroke} strokeWidth="1.5" />
+          <rect x="23.5" y="10.5" width="10" height="16.5" rx="1.2" fill={fillSec} stroke={stroke} strokeWidth="1.5" />
+          <rect x="11" y="4" width="14" height="23" rx="1.2" fill={fillMain} stroke={stroke} strokeWidth="1.9" />
+        </>
+      )}
+      {shape === "layeredMulti" && (
+        <>
+          <rect x="4" y="5" width="14" height="22" rx="1.2" fill={fillSec} stroke={stroke} strokeWidth="1.6" />
+          <rect x="23.5" y="11" width="9" height="16" rx="1.2" fill={fillSec} stroke={stroke} strokeWidth="1.4" />
+          <path d="M12.5 27V13a7.5 7.5 0 0 1 15 0v14Z" fill={fillMain} stroke={stroke} strokeWidth="1.9" />
+        </>
+      )}
+      {shape === "hollowCombo" && (
+        <>
+          <path d="M4 27V12a8 8 0 0 1 16 0v15Z" fill={fillMain} stroke={stroke} strokeWidth="1.9" />
+          <path d="M21 27V15.5a5.5 5.5 0 0 1 11 0V27" fill="none" stroke={stroke} strokeWidth="2.4" />
+          <circle cx="25.5" cy="20" r="2.1" fill={fillSec} stroke={stroke} strokeWidth="0.9" />
+          <circle cx="28" cy="23.5" r="2" fill={fillMain} stroke={stroke} strokeWidth="0.9" />
+          <circle cx="24.5" cy="24" r="1.9" fill={fillSec} stroke={stroke} strokeWidth="0.9" />
+        </>
+      )}
+      {shape === "openRing" && (
+        <>
+          <path d="M8 5h20v22H8Z" fill={fillSec} opacity="0.55" />
+          <circle cx="18" cy="15.5" r="9.5" fill="none" stroke={stroke} strokeWidth="3.6" strokeDasharray="3.2 1.2" />
+        </>
+      )}
+      {shape === "panel" && (
+        <rect x="6" y="4.5" width="24" height="22.5" rx="2" fill={fillMain} stroke={stroke} strokeWidth="2" />
+      )}
+      {shape === "doubleArch" && (
+        <>
+          <path d="M16 27V10a6.5 6.5 0 0 1 13 0v17Z" fill={fillSec} stroke={stroke} strokeWidth="1.6" />
+          <path d="M7 27V13.5a7.5 7.5 0 0 1 15 0V27Z" fill={fillMain} stroke={stroke} strokeWidth="1.9" />
+        </>
+      )}
+      {shape === "tripleArch" && (
+        <>
+          <path d="M3 27V15.5a4.5 4.5 0 0 1 9 0V27Z" fill={fillSec} stroke={stroke} strokeWidth="1.5" />
+          <path d="M24 27V15.5a4.5 4.5 0 0 1 9 0V27Z" fill={fillSec} stroke={stroke} strokeWidth="1.5" />
+          <path d="M11 27V11a7 7 0 0 1 14 0v16Z" fill={fillMain} stroke={stroke} strokeWidth="1.9" />
+        </>
+      )}
+      {shape === "hexagon" && (
+        <>
+          <polygon points="18,3 29,9.5 29,21.5 18,27.5 7,21.5 7,9.5" fill={fillMain} stroke={stroke} strokeWidth="2" />
+          <path d="M11 27.5h14" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" />
+        </>
+      )}
+      {shape === "arch" && (
+        <path d="M10 27V13a8 8 0 0 1 16 0v14Z" fill={fillMain} stroke={stroke} strokeWidth="2" />
+      )}
+      {shape === "round" && (
+        <>
+          <circle cx="18" cy="14.5" r="10.5" fill={fillMain} stroke={stroke} strokeWidth="2" />
+          <path d="M12 27h12" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      )}
+      {shape === "none" && (
+        <>
+          <rect x="6" y="5" width="24" height="21" rx="2" stroke={stroke} strokeWidth="1.5" strokeDasharray="3 2.5" opacity="0.65" />
+          <path d="M11 21 L25 10" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+        </>
+      )}
+    </svg>
   );
 }

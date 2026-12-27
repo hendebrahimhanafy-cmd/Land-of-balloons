@@ -174,6 +174,115 @@ function traceCirclePath(ctx: CanvasRenderingContext2D, cx: number, cy: number, 
   ctx.closePath();
 }
 
+function traceHexagonPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 - Math.PI / 6;
+    const px = cx + Math.cos(a) * r;
+    const py = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+/* ---------- Vertical Fairy Light Curtain (Signature Square/Hex Kosheh Lighting) ---------- */
+function drawCurtainLights(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  eveningDim: boolean,
+) {
+  ctx.save();
+  const strands = 15;
+  const bulbsPerStrand = 10;
+  for (let s = 0; s < strands; s++) {
+    const sx = x + ((s + 0.5) / strands) * w;
+    // Delicate shimmering strand line
+    ctx.strokeStyle = eveningDim ? "rgba(255, 236, 195, 0.28)" : "rgba(255, 240, 205, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(sx, y + 6);
+    ctx.lineTo(sx, y + h - 18);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (let b = 0; b < bulbsPerStrand; b++) {
+      const by = y + 26 + (b / (bulbsPerStrand - 1)) * (h - 56) + (seeded(s * 7 + b) - 0.5) * 10;
+      const glowR = eveningDim ? 19 : 13;
+      const g = ctx.createRadialGradient(sx, by, 0, sx, by, glowR);
+      g.addColorStop(0, "rgba(255, 248, 222, 0.96)");
+      g.addColorStop(0.38, "rgba(255, 218, 142, 0.45)");
+      g.addColorStop(1, "rgba(255, 205, 115, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, by, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFDF6";
+      ctx.beginPath();
+      ctx.arc(sx, by, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* ---------- Sheer Tied Side Chiffon Curtains for Square Gate & Hexagon ---------- */
+function drawSideCurtainDrape(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  topY: number,
+  bottomY: number,
+  width: number,
+  side: "left" | "right",
+  tint: string,
+) {
+  const chTex = getCached(asset("/images/studio/tex-chiffon.webp"));
+  const sign = side === "left" ? 1 : -1;
+  const tieY = topY + (bottomY - topY) * 0.62;
+  const edgeX = x;
+  const innerTopX = x + sign * width * 1.15;
+  const tieInnerX = x + sign * width * 0.24;
+  const flareBottomX = x + sign * width * 0.78;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(edgeX, topY);
+  ctx.lineTo(innerTopX, topY);
+  ctx.quadraticCurveTo(x + sign * width * 0.9, topY + (tieY - topY) * 0.55, tieInnerX, tieY);
+  ctx.quadraticCurveTo(x + sign * width * 0.62, tieY + (bottomY - tieY) * 0.55, flareBottomX, bottomY);
+  ctx.lineTo(edgeX, bottomY);
+  ctx.closePath();
+  ctx.clip();
+
+  if (chTex) {
+    ctx.globalAlpha = 0.88;
+    ctx.drawImage(chTex, Math.min(edgeX, innerTopX) - 10, topY, width * 1.4, bottomY - topY);
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = shade(tint, 0.72, 0.42);
+    ctx.fillRect(Math.min(edgeX, innerTopX) - 10, topY, width * 1.4, bottomY - topY);
+  } else {
+    ctx.fillStyle = "rgba(252, 248, 244, 0.82)";
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Delicate gold tieback ribbon
+  ctx.save();
+  ctx.strokeStyle = "#D4B072";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(edgeX, tieY);
+  ctx.lineTo(tieInnerX, tieY);
+  ctx.stroke();
+  ctx.restore();
+}
+
 /* ---------- Render single textured backdrop panel ---------- */
 function drawTexturedPanel(
   ctx: CanvasRenderingContext2D,
@@ -406,6 +515,7 @@ function generateBalloons(
   gy: number,
 ): BalloonItem[] {
   const out: BalloonItem[] = [];
+  if (layout === "none") return out;
   const dMul = density === "light" ? 0.62 : density === "lush" ? 1.38 : 1;
   let s = 1;
 
@@ -426,11 +536,21 @@ function generateBalloons(
   };
 
   // Helper: organic volumetric tube along parametric curve
+  // Color-blocked clusters along curve (matches real luxury organic balloon installations!)
+  let clusterSeedOffset = 0;
   const buildOrganicCurve = (
     sample: (t: number) => { x: number; y: number; thick: number },
     steps: number,
+    clustersCount?: number,
   ) => {
     const count = Math.max(12, Math.round(steps * dMul));
+    const blocks = clustersCount ?? Math.max(colorCount, Math.min(colorCount * 2, Math.round(steps / 10)));
+    const blockOffset = clusterSeedOffset++;
+    const clusterColorAt = (t: number, jitterSeed: number) => {
+      const jitter = (seeded(jitterSeed) - 0.5) * 0.14;
+      const idx = Math.floor(Math.max(0, Math.min(0.999, t + jitter)) * blocks);
+      return (idx + blockOffset) % colorCount;
+    };
     // Back bulk balloons
     for (let i = 0; i < count; i++) {
       const t = i / (count - 1);
@@ -438,7 +558,8 @@ function generateBalloons(
       const spread = pt.thick;
       const angle = seeded(i * 3.7 + 1) * Math.PI * 2;
       const dist = (0.2 + seeded(i * 5.1) * 0.8) * spread;
-      add(pt.x + Math.cos(angle) * dist, pt.y + Math.sin(angle) * dist, (21 + seeded(i * 2.9) * 14) * (0.78 + spread / 78), 0.25 + seeded(i * 1.9) * 0.3);
+      const ci = clusterColorAt(t, i * 11.7 + blockOffset * 3);
+      add(pt.x + Math.cos(angle) * dist, pt.y + Math.sin(angle) * dist, (21 + seeded(i * 2.9) * 14) * (0.78 + spread / 78), 0.25 + seeded(i * 1.9) * 0.3, ci);
     }
     // Hero jumbo + front medium balloons
     const heroCount = Math.max(8, Math.round(steps * 0.58 * dMul));
@@ -449,7 +570,8 @@ function generateBalloons(
       const angle = seeded(i * 6.7 + 9) * Math.PI * 2;
       const dist = seeded(i * 4.3) * pt.thick * 0.68;
       const rad = isJumbo ? 33 + seeded(i * 8.1) * 12 : 19 + seeded(i * 2.3) * 11;
-      add(pt.x + Math.cos(angle) * dist, pt.y + Math.sin(angle) * dist, rad, 0.58 + seeded(i * 3.3) * 0.28);
+      const ci = clusterColorAt(t, i * 7.9 + blockOffset * 5);
+      add(pt.x + Math.cos(angle) * dist, pt.y + Math.sin(angle) * dist, rad, 0.58 + seeded(i * 3.3) * 0.28, ci);
     }
     // 5-inch crevice micro-cluster fillers (the secret of real organic garlands!)
     const microClusters = Math.max(10, Math.round(steps * 0.55 * dMul));
@@ -458,7 +580,7 @@ function generateBalloons(
       const pt = sample(t);
       const cx = pt.x + (seeded(i * 3.9) - 0.5) * pt.thick * 1.45;
       const cy = pt.y + (seeded(i * 8.3) - 0.5) * pt.thick * 1.35;
-      const ci = Math.floor(seeded(i * 5.7) * colorCount);
+      const ci = clusterColorAt(t, i * 5.7 + blockOffset * 7);
       for (let k = 0; k < 3; k++) {
         const a = (k / 3) * Math.PI * 2 + seeded(i + k);
         add(cx + Math.cos(a) * 11, cy + Math.sin(a) * 11, 8.5 + seeded(i * 2 + k) * 5.5, 0.85 + k * 0.05, ci);
@@ -466,36 +588,153 @@ function generateBalloons(
     }
   };
 
-  if (layout === "full") {
-    const cx = shape === "doubleArch" ? 595 : 600;
-    const rx = shape === "tripleArch" ? 335 : shape === "panel" ? 295 : 258;
-    const ry = shape === "tripleArch" ? 245 : 228;
-    const cy = 382;
+  // Special signature balloon setups for openRing & hollowCombo!
+  if (shape === "openRing") {
+    // Lush 360° full circular organic balloon ring framing sheer chiffon curtain!
+    const cx = 600;
+    const cy = 425;
+    const r = 246;
     buildOrganicCurve(t => {
-      // Sweep from bottom-left floor up over arch crown down right flank
-      const angle = Math.PI * 1.18 - t * Math.PI * 1.24;
-      const x = cx + Math.cos(angle) * rx;
-      const y = Math.min(gy - 14, cy - Math.sin(angle) * ry);
-      // Organic asymmetry: thicker on upper-left shoulder & bottom-left pool
-      const thick = 34 + Math.sin(t * Math.PI) * 18 + (t < 0.35 ? 14 : 0);
-      return { x, y, thick };
-    }, 52);
+      const a = t * Math.PI * 2 - Math.PI / 2;
+      // Slightly fuller base pooling onto the floor just like real open balloon rings
+      const baseBoost = Math.sin(a) > 0.35 ? 18 : 0;
+      return {
+        x: cx + Math.cos(a) * r,
+        y: Math.min(gy - 18, cy + Math.sin(a) * r),
+        thick: 38 + baseBoost + Math.cos(a * 3) * 6,
+      };
+    }, 68, Math.max(4, colorCount * 2));
+    return out.sort((a, b) => a.depth - b.depth);
+  }
 
-    // Subtle right floor counter-cluster
+  if (shape === "hollowCombo" && (layout === "full" || layout === "half")) {
+    // Left flank + sweeping crown across main backdrop + stacked color-blocked balloons INSIDE the right hollow arch!
     buildOrganicCurve(t => ({
-      x: cx + rx - 15 + t * 48,
-      y: gy - 115 + t * 102,
-      thick: 24 + t * 16,
-    }), 12);
+      x: 248 + Math.sin(t * Math.PI) * -10,
+      y: gy - 55 - t * (gy - 275),
+      thick: 28 + t * 10,
+    }), 20, Math.max(3, colorCount));
+    buildOrganicCurve(t => ({
+      x: 280 + t * 440,
+      y: 158 - Math.sin(t * Math.PI) * 24,
+      thick: 38 + Math.sin(t * Math.PI) * 14,
+    }), 28, Math.max(3, colorCount));
+    // Lush stacked color-blocked balloons nestled cleanly INSIDE the right hollow arch cutout!
+    buildOrganicCurve(t => ({
+      x: 778 + Math.sin(t * Math.PI * 2.5) * 32,
+      y: 288 + t * (gy - 335),
+      thick: 52 + Math.sin(t * Math.PI) * 12,
+    }), 34, Math.max(3, colorCount));
+    return out.sort((a, b) => a.depth - b.depth);
+  }
+
+  if (layout === "full") {
+    const isSquareLike =
+      shape === "squareFrame" || shape === "panel" || shape === "multiRect" || shape === "layeredMulti";
+
+    if (isSquareLike) {
+      // Rectangular Π-shaped organic garland hugging vertical pillars & straight top beam!
+      const leftX = shape === "multiRect" ? 202 : shape === "layeredMulti" ? 256 : 312;
+      const rightX = shape === "multiRect" ? 998 : shape === "layeredMulti" ? 948 : 888;
+      const topY = shape === "multiRect" ? 150 : 156;
+      const leftDrop = gy - 155;
+      const rightDrop = gy - 235;
+
+      // Left pillar climb
+      buildOrganicCurve(t => ({
+        x: leftX + Math.sin(t * Math.PI) * -10,
+        y: leftDrop - t * (leftDrop - topY),
+        thick: 30 + t * 16,
+      }), 22);
+      // Straight top horizontal beam with lush organic wave
+      buildOrganicCurve(t => ({
+        x: leftX + t * (rightX - leftX),
+        y: topY + Math.sin(t * Math.PI * 2) * 8 - Math.sin(t * Math.PI) * 10,
+        thick: 36 + Math.sin(t * Math.PI) * 14 + (t < 0.3 || t > 0.7 ? 10 : 0),
+      }), 32);
+      // Right pillar cascade
+      buildOrganicCurve(t => ({
+        x: rightX + Math.sin(t * Math.PI) * 10,
+        y: topY + t * (rightDrop - topY),
+        thick: 34 - t * 10,
+      }), 18);
+      // Bottom-right floor counter-cluster
+      buildOrganicCurve(t => ({
+        x: rightX - 24 + t * 52,
+        y: gy - 98 + t * 84,
+        thick: 24 + t * 14,
+      }), 10);
+    } else if (shape === "hexagon") {
+      // Follow upper hexagonal facets gracefully
+      const cx = 600;
+      const cy = 425;
+      const r = 270;
+      const verts = [3, 4, 5, 0].map(i => {
+        const a = (i * Math.PI) / 3 - Math.PI / 6;
+        return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
+      });
+      for (let seg = 0; seg < verts.length - 1; seg++) {
+        const p0 = verts[seg];
+        const p1 = verts[seg + 1];
+        buildOrganicCurve(t => ({
+          x: p0.x + (p1.x - p0.x) * t,
+          y: Math.min(gy - 16, p0.y + (p1.y - p0.y) * t),
+          thick: 30 + (seg === 1 ? 14 : 6),
+        }), 18);
+      }
+      buildOrganicCurve(t => ({
+        x: 842 + t * 44,
+        y: gy - 102 + t * 88,
+        thick: 22 + t * 14,
+      }), 10);
+    } else {
+      const cx = shape === "doubleArch" ? 595 : 600;
+      const rx = shape === "tripleArch" ? 335 : 258;
+      const ry = shape === "tripleArch" ? 245 : 228;
+      const cy = 382;
+      buildOrganicCurve(t => {
+        // Sweep from bottom-left floor up over arch crown down right flank
+        const angle = Math.PI * 1.18 - t * Math.PI * 1.24;
+        const x = cx + Math.cos(angle) * rx;
+        const y = Math.min(gy - 14, cy - Math.sin(angle) * ry);
+        // Organic asymmetry: thicker on upper-left shoulder & bottom-left pool
+        const thick = 34 + Math.sin(t * Math.PI) * 18 + (t < 0.35 ? 14 : 0);
+        return { x, y, thick };
+      }, 52);
+
+      // Subtle right floor counter-cluster
+      buildOrganicCurve(t => ({
+        x: cx + rx - 15 + t * 48,
+        y: gy - 115 + t * 102,
+        thick: 24 + t * 16,
+      }), 12);
+    }
   } else if (layout === "half") {
-    // Modern editorial diagonal sweep on left + upper arch crown
-    buildOrganicCurve(t => {
-      const angle = Math.PI * 1.15 - t * Math.PI * 0.72;
-      const x = 575 + Math.cos(angle) * 255;
-      const y = Math.min(gy - 14, 385 - Math.sin(angle) * 228);
-      const thick = 32 + Math.sin(t * Math.PI) * 22 + (1 - t) * 12;
-      return { x, y, thick };
-    }, 38);
+    const isSquareLike =
+      shape === "squareFrame" || shape === "panel" || shape === "multiRect" || shape === "layeredMulti";
+    if (isSquareLike) {
+      const leftX = shape === "multiRect" ? 202 : shape === "layeredMulti" ? 256 : 312;
+      const topY = shape === "multiRect" ? 150 : 156;
+      buildOrganicCurve(t => ({
+        x: leftX,
+        y: gy - 60 - t * (gy - 60 - topY),
+        thick: 32 + t * 14,
+      }), 22);
+      buildOrganicCurve(t => ({
+        x: leftX + t * 380,
+        y: topY + Math.sin(t * Math.PI) * -8,
+        thick: 38 - t * 14,
+      }), 20);
+    } else {
+      // Modern editorial diagonal sweep on left + upper arch crown
+      buildOrganicCurve(t => {
+        const angle = Math.PI * 1.15 - t * Math.PI * 0.72;
+        const x = 575 + Math.cos(angle) * 255;
+        const y = Math.min(gy - 14, 385 - Math.sin(angle) * 228);
+        const thick = 32 + Math.sin(t * Math.PI) * 22 + (1 - t) * 12;
+        return { x, y, thick };
+      }, 38);
+    }
     // Floor cluster pooling bottom-left
     buildOrganicCurve(t => ({
       x: 295 + t * 115,
@@ -746,6 +985,87 @@ function drawRealisticBalloon(
 }
 
 /* ---------- 3D Metallic Explosion Star Foil Balloon ---------- */
+/* ---------- Boho Dried Palm Spear Fan (tucked behind balloons like real Hello Baby work!) ---------- */
+function drawPalmSpear(ctx: CanvasRenderingContext2D, x: number, y: number, len: number, angle: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+
+  // Slim natural stem
+  ctx.strokeStyle = "#A9895E";
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(0, 14);
+  ctx.lineTo(0, -len * 0.45);
+  ctx.stroke();
+
+  // Pleated dried fan silhouette
+  const rays = 15;
+  const spread = 1.05;
+  for (let i = 0; i < rays; i++) {
+    const u0 = -spread / 2 + (i / rays) * spread;
+    const u1 = -spread / 2 + ((i + 1) / rays) * spread;
+    const um = (u0 + u1) / 2;
+    const edgeScale = 0.72 + Math.cos(um * 1.4) * 0.28;
+    const r0 = len * edgeScale;
+    const r1 = len * (0.72 + Math.cos(u1 * 1.4) * 0.28);
+    ctx.fillStyle = i % 2 === 0 ? "#D8BF98" : "#BA9B6E";
+    ctx.beginPath();
+    ctx.moveTo(0, -len * 0.12);
+    ctx.lineTo(Math.sin(u0) * r0, -Math.cos(u0) * r0);
+    ctx.lineTo(Math.sin(u1) * r1, -Math.cos(u1) * r1);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- Dainty 3D Metallic Gold Butterfly (perched on hero balloons!) ---------- */
+function drawGoldButterfly(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, rot: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+
+  ctx.shadowColor = "rgba(24, 12, 8, 0.35)";
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetX = 2;
+  ctx.shadowOffsetY = 3;
+
+  const drawWing = (sign: number) => {
+    const g = ctx.createLinearGradient(0, -size, sign * size, size * 0.8);
+    g.addColorStop(0, "#FFF2BE");
+    g.addColorStop(0.45, "#DFB85B");
+    g.addColorStop(1, "#A67C28");
+    ctx.fillStyle = g;
+    // Upper forewing
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(sign * size * 0.45, -size * 1.15, sign * size * 1.28, -size * 0.72, sign * size * 0.92, 0.08 * size);
+    ctx.bezierCurveTo(sign * size * 0.65, size * 0.25, sign * size * 0.22, size * 0.14, 0, 0.05 * size);
+    ctx.closePath();
+    ctx.fill();
+    // Lower hindwing
+    ctx.beginPath();
+    ctx.moveTo(0, 0.06 * size);
+    ctx.bezierCurveTo(sign * size * 0.82, size * 0.15, sign * size * 0.85, size * 0.98, sign * size * 0.25, size * 0.85);
+    ctx.bezierCurveTo(sign * size * 0.08, size * 0.72, sign * size * 0.04, size * 0.35, 0, 0.12 * size);
+    ctx.closePath();
+    ctx.fill();
+  };
+  drawWing(-1);
+  drawWing(1);
+
+  // Delicate dark-gold body crease
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "#7D5817";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(0, -size * 0.32);
+  ctx.lineTo(0, size * 0.52);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawFoilStarburst(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, tint: string) {
   const spikes = 10;
   ctx.save();
@@ -1228,6 +1548,233 @@ function renderScene(
       c1,
       state.frameFinish,
     );
+  } else if (shape === "squareFrame") {
+    // Signature Land of Balloons Square Wedding/Engagement Gate Frame with sheer drape & vertical fairy-light curtain!
+    const fx = 310;
+    const fy = 152;
+    const fw = 580;
+    const fh = gy - fy;
+    drawTexturedPanel(
+      ctx,
+      c2d => tracePanelPath(c2d, fx, fy, fw, fh, 6),
+      { x: fx, y: fy, w: fw, h: fh },
+      state.backdropMaterial,
+      state.backdropMaterial === "chiffon" ? shade(c3, 0.45) : c1,
+      "none",
+    );
+    // Vertical glowing curtain fairy lights across the inner square frame
+    drawCurtainLights(ctx, fx + 24, fy + 10, fw - 48, fh - 12, eveningDim);
+    // Graceful tied sheer chiffon curtains framing left & right pillars
+    drawSideCurtainDrape(ctx, fx + 8, fy + 8, gy - 2, 108, "left", c3);
+    drawSideCurtainDrape(ctx, fx + fw - 8, fy + 8, gy - 2, 108, "right", c3);
+
+    // Architectural square wood/metallic outer gate frame (top beam + left & right pillars)
+    ctx.save();
+    const beamW = 16;
+    const frameCol =
+      state.frameFinish === "silver"
+        ? "#D4DCE4"
+        : state.frameFinish === "white"
+          ? "#F8F4EE"
+          : state.frameFinish === "none"
+            ? "#E6DCCE"
+            : "#C9A46A";
+    const fg = ctx.createLinearGradient(fx, fy, fx + fw, gy);
+    fg.addColorStop(0, shade(frameCol, 0.35));
+    fg.addColorStop(0.5, frameCol);
+    fg.addColorStop(1, shade(frameCol, -0.25));
+    ctx.fillStyle = fg;
+    ctx.shadowColor = "rgba(18, 9, 24, 0.34)";
+    ctx.shadowBlur = 14;
+    // Left pillar, Right pillar, Top crossbeam
+    ctx.fillRect(fx - 2, fy, beamW, fh);
+    ctx.fillRect(fx + fw - beamW + 2, fy, beamW, fh);
+    ctx.fillRect(fx - 6, fy - 2, fw + 12, beamW + 2);
+    ctx.restore();
+  } else if (shape === "multiRect") {
+    // Signature 3 Stepped Square/Rectangular Multi-Backdrop Setup (Boss Baby / Mermaid / Unicorn / Sky style!)
+    // Left stepped rectangular panel
+    drawTexturedPanel(
+      ctx,
+      c2d => tracePanelPath(c2d, 198, 206, 250, gy - 206, 10),
+      { x: 198, y: 206, w: 250, h: gy - 206 },
+      state.secondaryMaterial,
+      c3,
+      state.frameFinish,
+    );
+    // Right stepped rectangular panel
+    drawTexturedPanel(
+      ctx,
+      c2d => tracePanelPath(c2d, 752, 224, 250, gy - 224, 10),
+      { x: 752, y: 224, w: 250, h: gy - 224 },
+      state.secondaryMaterial,
+      c2,
+      state.frameFinish,
+    );
+    // Center hero tall square/rectangular panel overlapping in front
+    drawTexturedPanel(
+      ctx,
+      c2d => tracePanelPath(c2d, 412, 144, 376, gy - 144, 10),
+      { x: 412, y: 144, w: 376, h: gy - 144 },
+      state.backdropMaterial,
+      c1,
+      state.frameFinish,
+    );
+  } else if (shape === "layeredMulti") {
+    // Modern Multi-Backdrop Mix: Tall Square Panel (left) + Stepped Accent Panel (right) + Overlapping Front Arch!
+    drawTexturedPanel(
+      ctx,
+      c2d => tracePanelPath(c2d, 252, 154, 355, gy - 154, 10),
+      { x: 252, y: 154, w: 355, h: gy - 154 },
+      state.secondaryMaterial,
+      c3,
+      state.frameFinish,
+    );
+    drawTexturedPanel(
+      ctx,
+      c2d => tracePanelPath(c2d, 720, 220, 232, gy - 220, 10),
+      { x: 720, y: 220, w: 232, h: gy - 220 },
+      state.secondaryMaterial,
+      c2,
+      state.frameFinish,
+    );
+    drawTexturedPanel(
+      ctx,
+      c2d => traceArchPath(c2d, 615, 174, 385, gy),
+      { x: 422, y: 174, w: 385, h: gy - 174 },
+      state.backdropMaterial,
+      c1,
+      state.frameFinish,
+    );
+  } else if (shape === "hollowCombo") {
+    // Main wide arched backdrop on left-center + Hollow Open Arch Cutout Frame on right (stuffed with stacked balloons!)
+    drawTexturedPanel(
+      ctx,
+      c2d => traceArchPath(c2d, 462, 158, 430, gy),
+      { x: 247, y: 158, w: 430, h: gy - 158 },
+      state.backdropMaterial,
+      c1,
+      state.frameFinish,
+    );
+    // Hollow Arch Cutout Frame on the right (rendered with evenodd cutout!)
+    ctx.save();
+    ctx.shadowColor = "rgba(18, 9, 24, 0.34)";
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 8;
+    const hx = 780;
+    const hTop = 212;
+    const hW = 296;
+    const pad = 28;
+    ctx.beginPath();
+    // Outer arch clockwise
+    ctx.moveTo(hx - hW / 2, gy);
+    ctx.lineTo(hx - hW / 2, hTop + hW / 2);
+    ctx.arc(hx, hTop + hW / 2, hW / 2, Math.PI, 0, false);
+    ctx.lineTo(hx + hW / 2, gy);
+    ctx.closePath();
+    // Inner cutout counter-clockwise
+    const inW = hW - pad * 2;
+    const inTop = hTop + pad;
+    ctx.moveTo(hx + inW / 2, gy);
+    ctx.lineTo(hx + inW / 2, inTop + inW / 2);
+    ctx.arc(hx, inTop + inW / 2, inW / 2, 0, Math.PI, true);
+    ctx.lineTo(hx - inW / 2, gy);
+    ctx.closePath();
+    const frameCol =
+      state.frameFinish === "gold"
+        ? "#E4CFA2"
+        : state.frameFinish === "silver"
+          ? "#DCE3EA"
+          : "#FBF8F4";
+    ctx.fillStyle = frameCol;
+    ctx.fill("evenodd");
+    ctx.strokeStyle = "rgba(120,90,65,0.22)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  } else if (shape === "openRing") {
+    // Soft translucent sheer chiffon drapery hanging behind a 360° open organic balloon ring (with sleek top rod & side drapes!)
+    const cx = 320;
+    const cy = 132;
+    const cw = 560;
+    const ch = gy - cy;
+    const chTex = getCached(asset("/images/studio/tex-chiffon.webp"));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx, cy, cw, ch);
+    ctx.clip();
+    if (chTex) {
+      ctx.globalAlpha = 0.86;
+      ctx.drawImage(chTex, cx, cy, cw, ch);
+      ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = shade(c3, 0.78, 0.34);
+      ctx.fillRect(cx, cy, cw, ch);
+    } else {
+      ctx.fillStyle = "rgba(252,248,244,0.8)";
+      ctx.fillRect(cx, cy, cw, ch);
+    }
+    ctx.restore();
+    // Soft side gathered drape curtains framing the edges gracefully
+    drawSideCurtainDrape(ctx, cx, cy + 4, gy, 76, "left", c3);
+    drawSideCurtainDrape(ctx, cx + cw, cy + 4, gy, 76, "right", c3);
+    // Slim metallic drapery rod at top
+    ctx.save();
+    ctx.strokeStyle = state.frameFinish === "silver" ? "#D5DCE3" : "#C9A46A";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, cy + 2);
+    ctx.lineTo(cx + cw + 12, cy + 2);
+    ctx.stroke();
+    ctx.restore();
+    if (state.hasStringLights) {
+      drawCurtainLights(ctx, cx + 40, cy + 12, cw - 80, ch - 16, eveningDim);
+    }
+    // Subtle metallic circle hoop ring guide
+    ctx.save();
+    traceCirclePath(ctx, 600, 425, 248);
+    ctx.strokeStyle = state.frameFinish === "silver" ? "#D5DCE3" : "#C9A46A";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.restore();
+  } else if (shape === "hexagon") {
+    // Geometric Gold Hexagon Arch Frame (matching real work photos #10 & #40)
+    ctx.save();
+    ctx.strokeStyle = state.frameFinish === "silver" ? "#CBD3DC" : state.frameFinish === "white" ? "#F7F3ED" : "#C9A46A";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(455, 622);
+    ctx.lineTo(428, gy);
+    ctx.moveTo(745, 622);
+    ctx.lineTo(772, gy);
+    ctx.moveTo(395, gy);
+    ctx.lineTo(805, gy);
+    ctx.stroke();
+    ctx.restore();
+
+    drawTexturedPanel(
+      ctx,
+      c2d => traceHexagonPath(c2d, 600, 425, 265),
+      { x: 335, y: 160, w: 530, h: 530 },
+      state.backdropMaterial,
+      c1,
+      state.frameFinish === "none" ? "gold" : state.frameFinish,
+    );
+
+    // Subtle vertical fairy curtain inside hexagon if chiffon or string lights enabled
+    if (state.backdropMaterial === "chiffon" || state.hasStringLights) {
+      ctx.save();
+      traceHexagonPath(ctx, 600, 425, 256);
+      ctx.clip();
+      drawCurtainLights(ctx, 370, 180, 460, 470, eveningDim);
+      ctx.restore();
+    }
+    // Diagonal draped side fabric accent on left hexagon edge
+    ctx.save();
+    traceHexagonPath(ctx, 600, 425, 258);
+    ctx.clip();
+    drawSideCurtainDrape(ctx, 365, 195, 675, 115, "left", c2);
+    ctx.restore();
   } else if (shape === "round") {
     // Sleek gold stand feet supporting circle ring
     ctx.save();
@@ -1296,6 +1843,17 @@ function renderScene(
 
   /* 9. REALISTIC 3D ORGANIC BALLOON GARLAND */
   const balloons = generateBalloons(state.layout, state.backdropShape, state.density, state.balloonFinish, c.length, gy);
+  // Boho Dried Palm Spears anchored dynamically behind REAL generated balloons (never floating in empty space!)
+  if (state.florals === "pampas" && balloons.length > 0) {
+    const heroBalloons = balloons.filter(b => b.r >= 22 && b.y < gy - 65);
+    const spearCount = 6;
+    const step = Math.max(1, Math.floor(heroBalloons.length / spearCount));
+    for (let i = 0; i < spearCount && i * step < heroBalloons.length; i++) {
+      const b = heroBalloons[i * step];
+      const outwardAngle = Math.atan2(b.y - 450, b.x - 600) + Math.PI / 2;
+      drawPalmSpear(ctx, b.x, b.y, 96 + seeded(b.seed) * 24, outwardAngle);
+    }
+  }
   // Cast soft garland shadow onto backdrop in fast radial passes (60fps on iOS/Android & zero ctx.filter overhead)
   ctx.save();
   for (let i = 0; i < balloons.length; i += 3) {
@@ -1317,8 +1875,20 @@ function renderScene(
     drawRealisticBalloon(ctx, b, c[b.ci % c.length], c2, false);
   }
 
+  // 3D Metallic Gold Butterflies perched organically across hero balloons!
+  if (state.hasButterflies && balloons.length > 0) {
+    const frontBalloons = balloons.filter(b => b.depth > 0.5 && b.r >= 19);
+    const count = Math.min(12, frontBalloons.length);
+    const step = Math.max(1, Math.floor(frontBalloons.length / Math.max(1, count)));
+    for (let i = 0; i < count; i++) {
+      const b = frontBalloons[i * step];
+      const rot = (seeded(b.seed * 3.1) - 0.5) * 0.95;
+      drawGoldButterfly(ctx, b.x + b.r * 0.1, b.y - b.r * 0.08, 16 + seeded(b.seed) * 6, rot);
+    }
+  }
+
   /* 10. METALLIC FOIL EXPLOSION STARS */
-  if (state.hasFoil) {
+  if (state.hasFoil && state.layout !== "none") {
     const foilTint = luminance(c2) > 0.3 ? c2 : "#D4AF6A";
     const stars =
       state.layout === "floor"
@@ -1346,27 +1916,82 @@ function renderScene(
   if (state.florals === "white" || state.florals === "blush") {
     const flImg = getCached(state.florals === "white" ? studioProps.flowersWhite : studioProps.flowersBlush);
     if (flImg) {
-      // Upper-right arch floral accent
-      ctx.save();
-      ctx.translate(792, 238);
-      ctx.rotate(0.5);
-      if (eveningDim) ctx.filter = "brightness(0.88)";
-      const fw = 248;
-      const fh = (flImg.height / flImg.width) * fw;
-      ctx.drawImage(flImg, -fw / 2, -fh / 2, fw, fh);
-      ctx.restore();
+      const isSquareLike =
+        state.backdropShape === "squareFrame" ||
+        state.backdropShape === "panel" ||
+        state.backdropShape === "multiRect" ||
+        state.backdropShape === "layeredMulti";
 
-      // Upper-left floral accent (for lush/romantic)
-      if (state.density !== "light" || styleId === "romantic") {
+      if (isSquareLike) {
+        const leftCornerX = state.backdropShape === "multiRect" ? 238 : state.backdropShape === "layeredMulti" ? 290 : 345;
+        const rightCornerX = state.backdropShape === "multiRect" ? 962 : state.backdropShape === "layeredMulti" ? 912 : 855;
+        const cornerY = 178;
+        // Lush top-left square corner swag
         ctx.save();
-        ctx.translate(398, 246);
-        ctx.rotate(-0.48);
+        ctx.translate(leftCornerX, cornerY);
+        ctx.rotate(-0.18);
         ctx.scale(-1, 1);
         if (eveningDim) ctx.filter = "brightness(0.88)";
-        const fw2 = 212;
+        const fw1 = 270;
+        const fh1 = (flImg.height / flImg.width) * fw1;
+        ctx.drawImage(flImg, -fw1 / 2, -fh1 / 2, fw1, fh1);
+        ctx.restore();
+
+        // Lush top-right square corner swag
+        ctx.save();
+        ctx.translate(rightCornerX, cornerY);
+        ctx.rotate(0.18);
+        if (eveningDim) ctx.filter = "brightness(0.88)";
+        const fw2 = 270;
         const fh2 = (flImg.height / flImg.width) * fw2;
         ctx.drawImage(flImg, -fw2 / 2, -fh2 / 2, fw2, fh2);
         ctx.restore();
+
+        // Extra top-center floral crown + vertical pillar garland for Square Gate Kosheh!
+        if (state.backdropShape === "squareFrame") {
+          ctx.save();
+          ctx.translate(600, 154);
+          if (eveningDim) ctx.filter = "brightness(0.88)";
+          const fwC = 320;
+          const fhC = (flImg.height / flImg.width) * fwC;
+          ctx.drawImage(flImg, -fwC / 2, -fhC / 2, fwC, fhC);
+          ctx.restore();
+
+          // Left & right vertical floral columns hugging the square gate pillars
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(600 + side * 288, 365);
+            ctx.rotate(side * Math.PI * 0.5);
+            if (eveningDim) ctx.filter = "brightness(0.88)";
+            const vw = 250;
+            const vh = (flImg.height / flImg.width) * vw;
+            ctx.drawImage(flImg, -vw / 2, -vh / 2, vw, vh);
+            ctx.restore();
+          }
+        }
+      } else {
+        // Upper-right arch/hexagon floral accent
+        ctx.save();
+        ctx.translate(state.backdropShape === "hexagon" ? 758 : 792, state.backdropShape === "hexagon" ? 235 : 238);
+        ctx.rotate(0.5);
+        if (eveningDim) ctx.filter = "brightness(0.88)";
+        const fw = 248;
+        const fh = (flImg.height / flImg.width) * fw;
+        ctx.drawImage(flImg, -fw / 2, -fh / 2, fw, fh);
+        ctx.restore();
+
+        // Upper-left floral accent (for lush/romantic)
+        if (state.density !== "light" || styleId === "romantic") {
+          ctx.save();
+          ctx.translate(state.backdropShape === "hexagon" ? 442 : 398, state.backdropShape === "hexagon" ? 235 : 246);
+          ctx.rotate(-0.48);
+          ctx.scale(-1, 1);
+          if (eveningDim) ctx.filter = "brightness(0.88)";
+          const fw2 = 212;
+          const fh2 = (flImg.height / flImg.width) * fw2;
+          ctx.drawImage(flImg, -fw2 / 2, -fh2 / 2, fw2, fh2);
+          ctx.restore();
+        }
       }
 
       // Ground floral base left-front
@@ -1399,11 +2024,24 @@ function renderScene(
   if (state.signStyle !== "none" && state.signText.trim()) {
     const txt = state.signText.trim();
     const isLatin = /^[A-Za-z0-9\s&'!.♥❤️-]+$/.test(txt);
-    const signCenterX = state.backdropShape === "doubleArch" ? 545 : 600;
+    const signCenterX =
+      state.backdropShape === "hollowCombo"
+        ? 462
+        : state.backdropShape === "doubleArch"
+          ? 545
+          : state.backdropShape === "layeredMulti"
+            ? 615
+            : 600;
     const signY = state.furniture === "plinths" && state.hasCake ? 336 : 352;
 
     ctx.save();
-    const maxW = state.backdropShape === "doubleArch" ? 340 : 410;
+    const maxW =
+      state.backdropShape === "doubleArch" ||
+      state.backdropShape === "hollowCombo" ||
+      state.backdropShape === "layeredMulti" ||
+      state.backdropShape === "multiRect"
+        ? 320
+        : 410;
     let fs = isLatin ? 58 : 54;
     const family = isLatin ? '"Playfair Display", "El Messiri", serif' : '"El Messiri", "Tajawal", sans-serif';
     ctx.font = `${isLatin ? "italic 600" : "700"} ${fs}px ${family}`;

@@ -168,6 +168,12 @@ export const offers: Offer[] = (siteConfig.offers ?? []) as Offer[];
 export const activeOffers = () => offers.filter(o => o.active);
 
 export const galleryItems = [
+  { id: 43, src: asset("/images/real/land-of-balloons-43.webp"), title: "HELLO Baby — خشب مضلّع وبوهو بامباس", cat: "babyshower", style: "boho" },
+  { id: 45, src: asset("/images/real/land-of-balloons-45.webp"), title: "عيد ميلاد Dania — كوكوميلون ورقم مضيء", cat: "birthday", style: "kids" },
+  { id: 46, src: asset("/images/real/land-of-balloons-46.webp"), title: "عيد ميلاد — باك دروبين شركة المرعبين", cat: "birthday", style: "kids" },
+  { id: 47, src: asset("/images/real/land-of-balloons-47.webp"), title: "طوق بالونات مفرّغ — شيفون وفراشات ذهبي", cat: "babyshower", style: "romantic" },
+  { id: 48, src: asset("/images/real/land-of-balloons-48.webp"), title: "عيد ميلاد ميني ماوس — باك دروب مربع وشيمر", cat: "birthday", style: "kids" },
+  { id: 44, src: asset("/images/real/land-of-balloons-44.webp"), title: "HELLO Baby — نيون دافئ وكور كروم", cat: "babyshower", style: "boho" },
   { id: 1, src: asset("/images/real/land-of-balloons-16.webp"), title: "كوشة أفراح — Happily Ever After", cat: "wedding", style: "classic" },
   { id: 2, src: asset("/images/real/land-of-balloons-13.webp"), title: "عيد ميلاد — باربي بينك", cat: "birthday", style: "romantic" },
   { id: 3, src: asset("/images/real/land-of-balloons-22.webp"), title: "استقبال مولود — سحاب وطيارات", cat: "babyshower", style: "classic" },
@@ -216,6 +222,9 @@ export const heroTitle = "كوشة أفراح — Happily Ever After";
 
 /** صور مختارة تظهر في شريط تحت الهيرو */
 export const heroStrip = [
+  { src: asset("/images/real/land-of-balloons-43.webp"), title: "HELLO Baby بوهو" },
+  { src: asset("/images/real/land-of-balloons-45.webp"), title: "كوكوميلون" },
+  { src: asset("/images/real/land-of-balloons-47.webp"), title: "طوق بالونات وفراشات" },
   { src: asset("/images/real/land-of-balloons-13.webp"), title: "باربي بينك" },
   { src: asset("/images/real/land-of-balloons-22.webp"), title: "استقبال مولود" },
   { src: asset("/images/real/land-of-balloons-25.webp"), title: "ليون كينج" },
