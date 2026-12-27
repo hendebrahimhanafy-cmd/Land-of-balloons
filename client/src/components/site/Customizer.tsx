@@ -1,16 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Baby,
   Bookmark,
+  Building2,
+  Cake,
+  Camera,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Copy,
   Download,
+  Flame,
+  Flower2,
+  Gem,
+  Gift,
+  GraduationCap,
+  Heart,
   Lamp,
   Layers,
+  Lightbulb,
   Maximize2,
   MessageCircle,
+  Mic,
   Moon,
+  Music,
   Palette as PaletteIcon,
   Share2,
   Shuffle,
@@ -18,6 +33,8 @@ import {
   Sun,
   Trash2,
   Users,
+  UtensilsCrossed,
+  Video,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -127,6 +144,7 @@ export default function Customizer({
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+  const [mobilePinnedOpen, setMobilePinnedOpen] = useState(true);
   const [saved, setSaved] = useState<SavedDesign[]>(() => {
     try {
       const raw = localStorage.getItem(SAVED_KEY);
@@ -220,7 +238,7 @@ export default function Customizer({
     if (studio.rug !== "none") extras.push(rugStyles.find(r => r.id === studio.rug)?.label ?? "");
 
     const lines = [
-      `أهلًا Land of Balloons 👋`,
+      `أهلًا Land of Balloons،`,
       `صمّمت ديكور من الموقع ودي تفاصيله:`,
       `• المناسبة: ${event.label} — ستايل ${style.label}`,
       `• المكان: ${venueInfo.label}${studio.eveningMood ? " (إضاءة مسائية)" : ""}`,
@@ -330,7 +348,7 @@ export default function Customizer({
       layout: ly.id,
     }));
     setActivePreset(null);
-    toast.success("فكرة جديدة جاهزة — عدّلي عليها براحتك ✨");
+    toast.success("فكرة جديدة جاهزة — عدّلي عليها براحتك");
   };
 
   const saveCurrentDesign = () => {
@@ -456,214 +474,233 @@ export default function Customizer({
   const tabIndex = TABS.findIndex(t => t.id === tab);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
-      {/* ==================== عمود المعاينة الفوتوغرافية ==================== */}
-      <div ref={stageRef} className="order-1 lg:sticky lg:top-24 lg:self-start">
-        <div className="card-soft overflow-hidden border-primary/15">
-          {/* شريط أدوات المعاينة */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-white/80 px-4 py-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-plum sm:text-sm">
-              <span className="inline-block size-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-              استوديو المعاينة الواقعية
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => patchStudio({ eveningMood: !studio.eveningMood })}
-                title="تبديل إضاءة نهارية / مسائية"
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.68rem] font-bold transition ${
-                  studio.eveningMood
-                    ? "border-plum bg-plum text-gold"
-                    : "border-border bg-white text-plum hover:border-primary/40"
-                }`}
-              >
-                {studio.eveningMood ? <Moon className="size-3" /> : <Sun className="size-3 text-amber-500" />}
-                {studio.eveningMood ? "سهرة" : "نهار"}
-              </button>
-              <button
-                type="button"
-                onClick={randomizeInspire}
-                title="اقترحي عليّ تصميم عشوائي"
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-white px-2.5 py-1 text-[0.68rem] font-bold text-primary transition hover:border-primary/40 hover:bg-primary/5"
-              >
-                <Shuffle className="size-3" />
-                فاجئني
-              </button>
-              <button
-                type="button"
-                onClick={saveCurrentDesign}
-                title="احفظي التصميم للمقارنة"
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-white px-2.5 py-1 text-[0.68rem] font-bold text-plum transition hover:border-primary/40 hover:bg-primary/5"
-              >
-                <Bookmark className="size-3" />
-                احفظي
-              </button>
-              <button
-                type="button"
-                onClick={() => setZoomed(true)}
-                aria-label="تكبير المعاينة"
-                className="grid size-7 place-items-center rounded-full border border-border bg-white text-plum transition hover:border-primary/40 hover:text-primary"
-              >
-                <Maximize2 className="size-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* مشهد الكانفاس الواقعي */}
-          <div className="relative aspect-[4/3] w-full bg-plum/90">
-            <StudioCanvas
-              ref={canvasRef}
-              state={studio}
-              colors={colors}
-              styleId={styleId}
-              ariaLabel={`معاينة ديكور ${event.label} بخامة ${matInfo.label}`}
-            />
-            {/* شريط مواصفات شفاف أنيق أسفل المشهد */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-3.5 pb-3 pt-10 text-[0.67rem] font-semibold text-white/95">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur-md">
-                  {venueInfo.label}
-                </span>
-                {studio.backdropShape !== "none" && (
-                  <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur-md">
-                    {matInfo.label}
-                  </span>
-                )}
-                <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur-md">
-                  {finishInfo.label}
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:items-start lg:gap-8">
+      {/* ==================== عمود المعاينة الفوتوغرافية (مثبّت ذكيًا على الموبايل والديسكتوب) ==================== */}
+      <div ref={stageRef} className="contents lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-4">
+        <div className="sticky top-[4.55rem] z-30 order-1 lg:static lg:z-auto lg:order-none">
+          <div className="card-soft overflow-hidden border-gold/35 bg-white/95 shadow-[0_18px_42px_-20px_rgba(44,22,48,0.52)] backdrop-blur-md lg:border-primary/15 lg:bg-card lg:shadow-[0_20px_50px_-34px_rgba(44,22,48,0.42)]">
+            {/* شريط أدوات المعاينة */}
+            <div className="flex items-center justify-between gap-1.5 border-b border-border/70 bg-white/92 px-2.5 py-2 sm:px-4 sm:py-2.5">
+              <div className="flex min-w-0 items-center gap-1.5 text-[0.72rem] font-bold text-plum sm:gap-2 sm:text-sm">
+                <span className="inline-block size-2 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+                <span className="hidden sm:inline">استوديو المعاينة الواقعية</span>
+                <span className="truncate rounded-full bg-primary/10 px-2 py-0.5 text-[0.66rem] font-bold text-primary lg:hidden">
+                  {egp(low)} – {egp(high)}
                 </span>
               </div>
-              <div className="flex items-center gap-1">
-                {colors.map((c, idx) => (
-                  <span
-                    key={`${c}-${idx}`}
-                    className="size-4 rounded-full ring-1 ring-white/80"
-                    style={{ backgroundColor: c }}
-                  />
+              <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => patchStudio({ eveningMood: !studio.eveningMood })}
+                  title="تبديل إضاءة نهارية / مسائية"
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[0.65rem] font-bold transition sm:px-2.5 sm:text-[0.68rem] ${
+                    studio.eveningMood
+                      ? "border-plum bg-plum text-gold"
+                      : "border-border bg-white text-plum hover:border-primary/40"
+                  }`}
+                >
+                  {studio.eveningMood ? <Moon className="size-3" /> : <Sun className="size-3 text-amber-500" />}
+                  <span className="hidden sm:inline">{studio.eveningMood ? "سهرة" : "نهار"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={randomizeInspire}
+                  title="اقترحي عليّ تصميم عشوائي"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-white px-2 py-1 text-[0.65rem] font-bold text-primary transition hover:border-primary/40 hover:bg-primary/5 sm:px-2.5 sm:text-[0.68rem]"
+                >
+                  <Shuffle className="size-3" />
+                  <span className="hidden sm:inline">فاجئني</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={saveCurrentDesign}
+                  title="احفظي التصميم للمقارنة"
+                  className="hidden items-center gap-1 rounded-full border border-border bg-white px-2.5 py-1 text-[0.68rem] font-bold text-plum transition hover:border-primary/40 hover:bg-primary/5 sm:inline-flex"
+                >
+                  <Bookmark className="size-3" />
+                  احفظي
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoomed(true)}
+                  aria-label="تكبير المعاينة"
+                  className="grid size-7 place-items-center rounded-full border border-border bg-white text-plum transition hover:border-primary/40 hover:text-primary"
+                >
+                  <Maximize2 className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobilePinnedOpen(v => !v)}
+                  aria-label={mobilePinnedOpen ? "تصغير المعاينة مؤقتًا" : "إظهار المعاينة"}
+                  className="inline-flex items-center gap-0.5 rounded-full border border-gold/40 bg-gold/15 px-2 py-1 text-[0.64rem] font-bold text-plum lg:hidden"
+                >
+                  {mobilePinnedOpen ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+                  {mobilePinnedOpen ? "تصغير" : "إظهار"}
+                </button>
+              </div>
+            </div>
+
+            {/* مشهد الكانفاس الواقعي — مضغوط وأنيق على الموبايل ومكبر بالكامل على الديسكتوب */}
+            <div className={mobilePinnedOpen ? "block" : "hidden lg:block"}>
+              <div className="relative aspect-[16/10] w-full bg-[#231128] sm:aspect-[4/3]">
+                <StudioCanvas
+                  ref={canvasRef}
+                  state={studio}
+                  colors={colors}
+                  styleId={styleId}
+                  ariaLabel={`معاينة ديكور ${event.label} بخامة ${matInfo.label}`}
+                />
+                {/* شريط مواصفات شفاف أنيق أسفل المشهد */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-3 pb-2 pt-8 text-[0.62rem] font-semibold text-white/95 sm:px-3.5 sm:pb-3 sm:pt-10 sm:text-[0.67rem]">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="rounded-full bg-white/15 px-2 py-0.5 backdrop-blur-md sm:px-2.5 sm:py-1">
+                      {venueInfo.label}
+                    </span>
+                    {studio.backdropShape !== "none" && (
+                      <span className="rounded-full bg-white/15 px-2 py-0.5 backdrop-blur-md sm:px-2.5 sm:py-1">
+                        {matInfo.label}
+                      </span>
+                    )}
+                    <span className="hidden rounded-full bg-white/15 px-2.5 py-1 backdrop-blur-md sm:inline">
+                      {finishInfo.label}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    {colors.map((c, idx) => (
+                      <span
+                        key={`${c}-${idx}`}
+                        className="size-3.5 rounded-full ring-1 ring-white/80 sm:size-4"
+                        style={{ backgroundColor: c }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* شريط تحكم سريع تحت المشهد */}
+              <div className="grid grid-cols-4 gap-1 border-t border-border/70 bg-white/90 p-1.5 text-center sm:gap-1.5 sm:p-2.5">
+                {[
+                  { label: "نجف كريستال", short: "نجف", value: studio.hasChandelier, set: (v: boolean) => patchStudio({ hasChandelier: v }) },
+                  { label: "سلسلة ليدات", short: "ليدات", value: studio.hasStringLights, set: (v: boolean) => patchStudio({ hasStringLights: v }) },
+                  { label: "شموع", short: "شموع", value: studio.hasCandles, set: (v: boolean) => patchStudio({ hasCandles: v }) },
+                  { label: "تورتة", short: "تورتة", value: studio.hasCake, set: (v: boolean) => patchStudio({ hasCake: v }) },
+                ].map(t => (
+                  <button
+                    key={t.label}
+                    type="button"
+                    onClick={() => t.set(!t.value)}
+                    aria-pressed={t.value}
+                    className={`rounded-xl border px-1 py-1.5 text-[0.63rem] font-bold transition sm:px-1.5 sm:py-2 sm:text-[0.68rem] ${
+                      t.value
+                        ? "border-primary/40 bg-primary/10 text-primary"
+                        : "border-border bg-white text-muted-foreground hover:border-primary/30"
+                    }`}
+                  >
+                    {t.value ? "✓ " : ""}
+                    <span className="sm:hidden">{t.short}</span>
+                    <span className="hidden sm:inline">{t.label}</span>
+                  </button>
                 ))}
               </div>
             </div>
           </div>
-
-          {/* شريط تحكم سريع تحت المشهد */}
-          <div className="grid grid-cols-4 gap-1.5 border-t border-border/70 bg-white/80 p-2.5 text-center">
-            {[
-              { label: "نجف كريستال", value: studio.hasChandelier, set: (v: boolean) => patchStudio({ hasChandelier: v }) },
-              { label: "سلسلة ليدات", value: studio.hasStringLights, set: (v: boolean) => patchStudio({ hasStringLights: v }) },
-              { label: "شموع", value: studio.hasCandles, set: (v: boolean) => patchStudio({ hasCandles: v }) },
-              { label: "تورتة", value: studio.hasCake, set: (v: boolean) => patchStudio({ hasCake: v }) },
-            ].map(t => (
-              <button
-                key={t.label}
-                type="button"
-                onClick={() => t.set(!t.value)}
-                aria-pressed={t.value}
-                className={`rounded-xl border px-1.5 py-2 text-[0.68rem] font-bold transition ${
-                  t.value
-                    ? "border-primary/35 bg-primary/10 text-primary"
-                    : "border-border bg-white text-muted-foreground hover:border-primary/30"
-                }`}
-              >
-                {t.value ? "✓ " : ""}
-                {t.label}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {/* التصاميم المحفوظة للمقارنة */}
-        {saved.length > 0 && (
-          <div className="card-soft mt-3 p-3.5">
-            <p className="mb-2 flex items-center gap-1.5 text-[0.72rem] font-bold text-plum">
-              <Bookmark className="size-3.5 text-gold" /> تصاميمك المحفوظة ({saved.length}) — دوسي للرجوع
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {saved.map(d => (
-                <div
-                  key={d.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white py-1 pe-1.5 ps-2.5 text-[0.68rem] font-semibold text-plum"
-                >
-                  <button type="button" onClick={() => loadSavedDesign(d)} className="flex items-center gap-1.5 hover:text-primary">
-                    <span className="flex">
-                      {d.colors.slice(0, 3).map((c, idx) => (
-                        <span
-                          key={`${c}-${idx}`}
-                          className="size-3 rounded-full ring-1 ring-white"
-                          style={{ backgroundColor: c, marginInlineStart: idx === 0 ? 0 : -4 }}
-                        />
-                      ))}
-                    </span>
-                    {d.name}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteSavedDesign(d.id)}
-                    aria-label="حذف"
-                    className="rounded-full p-0.5 text-muted-foreground hover:text-destructive"
+        <div className="order-3 space-y-3 lg:order-none">
+          {/* التصاميم المحفوظة للمقارنة */}
+          {saved.length > 0 && (
+            <div className="card-soft p-3.5">
+              <p className="mb-2 flex items-center gap-1.5 text-[0.72rem] font-bold text-plum">
+                <Bookmark className="size-3.5 text-gold" /> تصاميمك المحفوظة ({saved.length}) — دوسي للرجوع
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {saved.map(d => (
+                  <div
+                    key={d.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white py-1 pe-1.5 ps-2.5 text-[0.68rem] font-semibold text-plum"
                   >
-                    <Trash2 className="size-3" />
-                  </button>
-                </div>
-              ))}
+                    <button type="button" onClick={() => loadSavedDesign(d)} className="flex items-center gap-1.5 hover:text-primary">
+                      <span className="flex">
+                        {d.colors.slice(0, 3).map((c, idx) => (
+                          <span
+                            key={`${c}-${idx}`}
+                            className="size-3 rounded-full ring-1 ring-white"
+                            style={{ backgroundColor: c, marginInlineStart: idx === 0 ? 0 : -4 }}
+                          />
+                        ))}
+                      </span>
+                      {d.name}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteSavedDesign(d.id)}
+                      aria-label="حذف"
+                      className="rounded-full p-0.5 text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="size-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* بطاقة السعر والإرسال */}
-        <div className="card-soft mt-4 border-primary/15 p-5">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[0.72rem] font-semibold text-muted-foreground">
-                السعر التقديري ({pack.label} • {guests} ضيف)
-              </p>
-              <p className="mt-1 font-display text-[1.25rem] font-bold leading-tight text-primary sm:text-2xl lg:text-[1.72rem]">
-                {egp(low)} – {egp(high)}
-              </p>
+          {/* بطاقة السعر والإرسال */}
+          <div className="card-soft border-gold/30 p-5">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[0.72rem] font-semibold text-muted-foreground">
+                  السعر التقديري ({pack.label} • {guests} ضيف)
+                </p>
+                <p className="mt-1 font-display text-[1.25rem] font-bold leading-tight text-primary sm:text-2xl lg:text-[1.72rem]">
+                  {egp(low)} – {egp(high)}
+                </p>
+              </div>
+              <span className="rounded-full bg-gold/20 px-3 py-1 text-[0.66rem] font-bold text-plum">
+                {delivery.label}
+              </span>
             </div>
-            <span className="rounded-full bg-gold/20 px-3 py-1 text-[0.66rem] font-bold text-plum">
-              {delivery.label}
-            </span>
-          </div>
-          <p className="mt-2 text-[0.71rem] leading-relaxed text-muted-foreground">
-            {isFullService
-              ? "خامات الخلفية والإضاءة بتساعدك تشوفي الشكل الحقيقي — والعرض النهائي بنبعته لك مكتوب بعد مراجعة المكان والتاريخ في إسكندرية."
-              : `في وضع «${delivery.label}» السعر بيغطي التصميم والتجهيز فقط بدون تنفيذ كامل في المكان.`}
-          </p>
+            <p className="mt-2 text-[0.71rem] leading-relaxed text-muted-foreground">
+              {isFullService
+                ? "خامات الخلفية والإضاءة بتساعدك تشوفي الشكل الحقيقي — والعرض النهائي بنبعته لك مكتوب بعد مراجعة المكان والتاريخ في إسكندرية."
+                : `في وضع «${delivery.label}» السعر بيغطي التصميم والتجهيز فقط بدون تنفيذ كامل في المكان.`}
+            </p>
 
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <a
-              href={waLink(summary)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-md shadow-primary/20 transition hover:brightness-110"
-            >
-              <MessageCircle className="size-4" />
-              ابعتي التصميم على واتساب
-            </a>
-            <button
-              type="button"
-              onClick={shareDesign}
-              disabled={busy}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-4 py-3 text-sm font-bold text-plum transition hover:brightness-105 disabled:opacity-60"
-            >
-              {busy ? <Download className="size-4 animate-pulse" /> : <Share2 className="size-4" />}
-              حمّلي / شاركي
-            </button>
-            <button
-              type="button"
-              onClick={copySummary}
-              aria-label="انسخي الملخص"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-primary/25 bg-white px-4 py-3 text-sm font-bold text-primary transition hover:bg-primary/5"
-            >
-              <Copy className="size-4" />
-              <span className="sm:hidden">انسخي</span>
-            </button>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <a
+                href={waLink(summary)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-md shadow-primary/20 transition hover:brightness-110"
+              >
+                <MessageCircle className="size-4" />
+                ابعتي التصميم على واتساب
+              </a>
+              <button
+                type="button"
+                onClick={shareDesign}
+                disabled={busy}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-4 py-3 text-sm font-bold text-plum transition hover:brightness-105 disabled:opacity-60"
+              >
+                {busy ? <Download className="size-4 animate-pulse" /> : <Share2 className="size-4" />}
+                حمّلي / شاركي
+              </button>
+              <button
+                type="button"
+                onClick={copySummary}
+                aria-label="انسخي الملخص"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-primary/25 bg-white px-4 py-3 text-sm font-bold text-primary transition hover:bg-primary/5"
+              >
+                <Copy className="size-4" />
+                <span className="sm:hidden">انسخي</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       {/* ==================== لوحة التحكم بالخامات (5 تبويبات منظمة) ==================== */}
-      <div className="order-2 flex flex-col gap-4">
+      <div className="order-2 flex flex-col gap-4 lg:order-none">
         {/* شريط التبويبات */}
         <div className="card-soft p-2">
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
@@ -707,13 +744,13 @@ export default function Customizer({
                       key={e.id}
                       type="button"
                       onClick={() => selectEvent(e.id)}
-                      className={`rounded-full border px-3.5 py-2 text-xs font-bold transition ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition ${
                         eventId === e.id
                           ? "border-primary bg-primary text-primary-foreground shadow-sm"
                           : "border-border bg-white text-foreground/80 hover:border-primary/40"
                       }`}
                     >
-                      <span className="me-1">{e.emoji}</span>
+                      <EventTypeIcon id={e.id} active={eventId === e.id} />
                       {e.label}
                     </button>
                   ))}
@@ -1469,13 +1506,13 @@ export default function Customizer({
                         type="button"
                         disabled={!isFullService}
                         onClick={() => toggleAddOn(a.id)}
-                        className={`rounded-full border px-2.5 py-1.5 text-[0.69rem] font-semibold transition ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.69rem] font-semibold transition ${
                           active
                             ? "border-primary bg-primary/10 text-primary"
                             : "border-border bg-white text-foreground/75 hover:border-primary/40"
                         } ${isFullService ? "" : "cursor-not-allowed"}`}
                       >
-                        <span className="me-1">{a.emoji}</span>
+                        <AddOnIcon id={a.id} active={active} />
                         {a.label}
                         <span className="ms-1 text-[0.6rem] opacity-70">
                           {a.perGuest ? `+${a.price}/فرد` : `+${a.price}`}
@@ -1700,4 +1737,52 @@ function BackdropShapeIcon({ shape, active }: { shape: BackdropShape; active: bo
       )}
     </svg>
   );
+}
+
+function EventTypeIcon({ id, active }: { id: string; active: boolean }) {
+  const cls = `size-3.5 shrink-0 ${active ? "text-gold" : "text-primary/80"}`;
+  switch (id) {
+    case "birthday":
+      return <Cake className={cls} />;
+    case "wedding":
+      return <Heart className={cls} />;
+    case "engagement":
+      return <Gem className={cls} />;
+    case "babyshower":
+      return <Baby className={cls} />;
+    case "graduation":
+      return <GraduationCap className={cls} />;
+    case "corporate":
+      return <Building2 className={cls} />;
+    default:
+      return <Sparkles className={cls} />;
+  }
+}
+
+function AddOnIcon({ id, active }: { id: string; active: boolean }) {
+  const cls = `size-3.5 shrink-0 ${active ? "text-primary" : "text-gold"}`;
+  switch (id) {
+    case "cake":
+      return <Cake className={cls} />;
+    case "photo":
+      return <Camera className={cls} />;
+    case "video":
+      return <Video className={cls} />;
+    case "dj":
+      return <Music className={cls} />;
+    case "led":
+      return <Lightbulb className={cls} />;
+    case "flowers":
+      return <Flower2 className={cls} />;
+    case "catering":
+      return <UtensilsCrossed className={cls} />;
+    case "fireworks":
+      return <Flame className={cls} />;
+    case "gifts":
+      return <Gift className={cls} />;
+    case "host":
+      return <Mic className={cls} />;
+    default:
+      return <Sparkles className={cls} />;
+  }
 }

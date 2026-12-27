@@ -217,7 +217,7 @@ export function Footer() {
               <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 size-4 shrink-0 text-[#E4C89A]" />
                 <a
-                  href={waLink("أهلًا Land of Balloons 👋 عايزة أستفسر عن تنظيم مناسبة.")}
+                  href={waLink("أهلًا Land of Balloons، عايزة أستفسر عن تنظيم مناسبة.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white"

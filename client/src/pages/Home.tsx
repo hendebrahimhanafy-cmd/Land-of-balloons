@@ -89,7 +89,7 @@ export default function Home() {
       nonce: Date.now(),
     });
     setGalleryZoomId(null);
-    toast.success("جهزنا لك تصميم قريب في الاستوديو — عدّلي عليه براحتك ✨");
+    toast.success("جهزنا لك تصميم قريب في الاستوديو — عدّلي عليه براحتك");
     document.getElementById("design")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
@@ -144,7 +144,7 @@ function PromoBar() {
           aria-label="إغلاق العرض"
           className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-cream/70 hover:text-white"
         >
-          ✕
+          <X className="size-3.5" />
         </button>
       </div>
     </div>
@@ -292,8 +292,8 @@ function TrustBar() {
     "تصوير وفيديو ريلز",
   ];
   return (
-    <div className="border-y border-gold/20 bg-white/70">
-      <div className="container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-3.5 text-[0.73rem] font-semibold text-plum/75">
+    <div className="border-y border-gold/30 bg-plum text-cream/90">
+      <div className="container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-3.5 text-[0.73rem] font-semibold">
         {items.map(i => (
           <span key={i} className="flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-gold" />
@@ -310,17 +310,30 @@ function SectionHead({
   title,
   text,
   center = true,
+  dark = false,
 }: {
   eyebrow: string;
   title: string;
   text?: string;
   center?: boolean;
+  dark?: boolean;
 }) {
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      <span className="eyebrow">{eyebrow}</span>
-      <h2 className="mt-4 font-display text-[1.75rem] leading-snug text-plum sm:text-4xl">{title}</h2>
-      {text && <p className="mt-3 text-sm leading-relaxed text-foreground/68 sm:text-[0.95rem]">{text}</p>}
+      <span className={dark ? "eyebrow-dark" : "eyebrow"}>{eyebrow}</span>
+      <h2 className={`mt-4 font-display text-[1.75rem] leading-snug sm:text-4xl ${dark ? "text-white" : "text-plum"}`}>
+        {title}
+      </h2>
+      <div className={`mt-4 flex items-center gap-2 ${center ? "justify-center" : ""}`} aria-hidden="true">
+        <span className="h-px w-10 bg-gradient-to-l from-gold/80 to-transparent" />
+        <span className="size-1.5 rotate-45 bg-gold" />
+        <span className="h-px w-10 bg-gradient-to-r from-gold/80 to-transparent" />
+      </div>
+      {text && (
+        <p className={`mt-3 text-sm leading-relaxed sm:text-[0.95rem] ${dark ? "text-cream/78" : "text-foreground/68"}`}>
+          {text}
+        </p>
+      )}
     </div>
   );
 }
@@ -399,8 +412,9 @@ function DesignSection({
             "نيون وأكريليك وأرقام مضيئة",
             "حفظ التصميم ومقارنته",
           ].map(tag => (
-            <span key={tag} className="rounded-full border border-gold/30 bg-white/85 px-3 py-1 shadow-xs">
-              ✦ {tag}
+            <span key={tag} className="inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-white/90 px-3 py-1 shadow-xs">
+              <span className="size-1.5 rotate-45 bg-gold" aria-hidden="true" />
+              {tag}
             </span>
           ))}
         </div>
@@ -415,58 +429,62 @@ function DesignSection({
 function VideoShowcase() {
   const [playing, setPlaying] = useState(false);
   return (
-    <section id="reel" className="section-pad">
+    <section id="reel" className="band-plum section-pad overflow-hidden">
       <div className="container">
-        <div className="card-luxury overflow-hidden">
-          <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-[0.95fr_1.05fr] lg:p-10">
-            <div>
-              <span className="eyebrow">
-                <Play className="size-3.5 fill-current" />
-                فيديو من أرض الواقع
-              </span>
-              <h2 className="mt-4 font-display text-2xl leading-snug text-plum sm:text-3xl lg:text-[2.15rem]">
-                شوفي تفاصيل شغلنا الحقيقي على الطبيعة
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/70">
-                قبل ما تحجزي، شوفي جودة الخامات وتناسق الألوان والإضاءة في حفلات حقيقية نفذناها في الإسكندرية —
-                كل صورة وكل لقطة في الفيديو ده تنفيذنا الفعلي بدون أي فلاتر مبالغ فيها.
-              </p>
-
-              <ul className="mt-5 space-y-2.5 text-[0.82rem] font-semibold text-plum/85">
-                {[
-                  "بالونات لاتكس وكروم عالية الجودة تحافظ على شكلها طول الحفلة",
-                  "تشطيب نظيف للخلفيات والاسطوانات والكوشة من غير أي تفاصيل مكشوفة",
-                  "تناسق دقيق بين الإضاءة والورود والنيون عشان صورك تطلع تحفة",
-                ].map(point => (
-                  <li key={point} className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-gold" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-6 flex flex-wrap gap-2.5">
-                <a
-                  href="#design"
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-xs font-bold text-primary-foreground shadow-sm transition hover:brightness-110"
-                >
-                  <Palette className="size-3.5" />
-                  صمّمي مناسبتك دلوقتي
-                </a>
-                <a
-                  href={site.social.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white px-5 py-3 text-xs font-bold text-primary transition hover:bg-primary/5"
-                >
-                  <Instagram className="size-3.5" />
-                  فيديوهات أكتر على انستجرام
-                </a>
-              </div>
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <span className="eyebrow-dark">
+              <Play className="size-3.5 fill-current" />
+              فيديو من أرض الواقع
+            </span>
+            <h2 className="mt-4 font-display text-2xl leading-snug text-white sm:text-3xl lg:text-[2.35rem]">
+              شوفي تفاصيل شغلنا الحقيقي على الطبيعة
+            </h2>
+            <div className="mt-4 flex items-center gap-2" aria-hidden="true">
+              <span className="size-1.5 rotate-45 bg-gold" />
+              <span className="h-px w-16 bg-gradient-to-l from-transparent to-gold/80" />
             </div>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-cream/80 sm:text-[0.94rem]">
+              قبل ما تحجزي، شوفي جودة الخامات وتناسق الألوان والإضاءة في حفلات حقيقية نفذناها في الإسكندرية —
+              كل صورة وكل لقطة في الفيديو ده تنفيذنا الفعلي بدون أي فلاتر مبالغ فيها.
+            </p>
 
-            <div className="mx-auto w-full max-w-[360px]">
-              <div className="relative overflow-hidden rounded-[1.8rem] border-2 border-gold/35 bg-plum shadow-[0_30px_65px_-30px_rgba(44,22,48,0.65)]">
+            <ul className="mt-6 space-y-3 text-[0.84rem] font-semibold text-cream/90">
+              {[
+                "بالونات لاتكس وكروم عالية الجودة تحافظ على شكلها طول الحفلة",
+                "تشطيب نظيف للخلفيات والاسطوانات والكوشة من غير أي تفاصيل مكشوفة",
+                "تناسق دقيق بين الإضاءة والورود والنيون عشان صورك تطلع تحفة",
+              ].map(point => (
+                <li key={point} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-gold" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a
+                href="#design"
+                className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-xs font-bold text-plum shadow-lg shadow-black/25 transition hover:brightness-105"
+              >
+                <Palette className="size-3.5" />
+                صمّمي مناسبتك دلوقتي
+              </a>
+              <a
+                href={site.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/8 px-5 py-3 text-xs font-bold text-cream backdrop-blur-sm transition hover:bg-white/15"
+              >
+                <Instagram className="size-3.5 text-gold" />
+                فيديوهات أكتر على انستجرام
+              </a>
+            </div>
+          </div>
+
+          <div className="mx-auto w-full max-w-[360px]">
+            <div className="relative overflow-hidden rounded-[2rem] border border-gold/45 bg-black/40 p-1.5 shadow-[0_32px_75px_-28px_rgba(0,0,0,0.85)]">
+              <div className="relative overflow-hidden rounded-[1.6rem] bg-plum">
                 <video
                   src={asset("/video/reel-web.mp4")}
                   poster={asset("/video/reel-poster.jpg")}
@@ -479,7 +497,7 @@ function VideoShowcase() {
                 />
                 {!playing && (
                   <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-                    <span className="rounded-full bg-plum/75 px-3 py-1 text-[0.66rem] font-bold text-gold backdrop-blur">
+                    <span className="rounded-full border border-gold/30 bg-plum/80 px-3 py-1 text-[0.66rem] font-bold text-gold backdrop-blur">
                       Land of Balloons • Showreel
                     </span>
                   </div>
@@ -536,7 +554,7 @@ function Gallery({
   }, [zoomed, setZoomId, stepLightbox]);
 
   return (
-    <section id="gallery" className="section-pad bg-white/55">
+    <section id="gallery" className="section-pad bg-[#FDFBF8]">
       <div className="container">
         <div className="flex flex-col items-center gap-6">
           <SectionHead
@@ -568,29 +586,34 @@ function Gallery({
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {/* شبكة Masonry حقيقية بأبعاد كل صورة الطبيعية — بدون قص وبدون أي فراغات جانبية وبتسمية نظيفة تحت الصورة */}
+        <div className="mt-9 columns-2 gap-3.5 sm:gap-4 md:columns-3 lg:columns-4">
           {items.map(g => (
             <figure
               key={g.id}
-              className="group relative cursor-zoom-in overflow-hidden rounded-3xl border border-plum/15 bg-gradient-to-br from-[#3C2241] to-[#221224] transition hover:border-gold/50"
+              className="group mb-3.5 break-inside-avoid cursor-zoom-in overflow-hidden rounded-2xl border border-gold/25 bg-white shadow-[0_14px_34px_-24px_rgba(44,22,48,0.42)] transition duration-300 hover:-translate-y-0.5 hover:border-gold/65 hover:shadow-[0_24px_48px_-26px_rgba(44,22,48,0.55)] sm:mb-4 sm:rounded-[1.35rem]"
               onClick={() => setZoomId(g.id)}
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 opacity-60"
-                style={{ background: "radial-gradient(120% 90% at 70% 10%, rgba(201,164,106,0.22), transparent 65%)" }}
-              />
-              <img
-                src={g.src}
-                alt={g.title}
-                loading="lazy"
-                className="relative aspect-[4/5] w-full object-contain p-2 transition duration-500 group-hover:scale-[1.02]"
-              />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-plum/85 via-plum/30 to-transparent p-3.5 pt-12 text-white">
-                <p className="text-[0.78rem] font-bold leading-snug sm:text-sm">{g.title}</p>
-                <p className="text-[0.66rem] text-white/75">
-                  {galleryFilters.find(f => f.id === g.cat)?.label}
-                </p>
+              <div className="relative overflow-hidden bg-[#F7F1F6]">
+                <img
+                  src={g.src}
+                  alt={g.title}
+                  loading="lazy"
+                  className="block h-auto w-full transition duration-500 group-hover:scale-[1.025]"
+                />
+                <span className="pointer-events-none absolute end-2.5 top-2.5 hidden items-center gap-1 rounded-full border border-gold/30 bg-plum/80 px-2.5 py-1 text-[0.62rem] font-bold text-gold opacity-0 backdrop-blur-sm transition duration-300 group-hover:opacity-100 sm:inline-flex">
+                  <Palette className="size-3" />
+                  تكبير وتصميم
+                </span>
+              </div>
+              <figcaption className="border-t border-gold/15 bg-white px-3 py-2.5 sm:px-3.5 sm:py-3">
+                <p className="text-[0.76rem] font-bold leading-snug text-plum sm:text-[0.82rem]">{g.title}</p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <span className="text-[0.64rem] font-semibold text-primary/75">
+                    {galleryFilters.find(f => f.id === g.cat)?.label}
+                  </span>
+                  <span className="size-1.5 rotate-45 bg-gold/75" aria-hidden="true" />
+                </div>
               </figcaption>
             </figure>
           ))}
@@ -662,7 +685,8 @@ function Gallery({
                   className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-plum shadow transition hover:brightness-105"
                 >
                   <Palette className="size-3.5" />
-                  صمّمي ديكور شبه ده ←
+                  صمّمي ديكور شبه ده
+                  <ArrowLeft className="size-3.5" />
                 </button>
               </div>
             </div>
@@ -838,40 +862,48 @@ function Mission() {
   ];
 
   return (
-    <section id="mission" className="section-pad">
+    <section id="mission" className="band-plum section-pad overflow-hidden">
       <div className="container">
-        <SectionHead eyebrow="هدفنا ورؤيتنا" title="بنشتغل على حاجة واحدة: مناسبة تفتكريها بحلوها" />
+        <SectionHead
+          eyebrow="هدفنا ورؤيتنا"
+          title="بنشتغل على حاجة واحدة: مناسبة تفتكريها بحلوها"
+          dark
+        />
         <div className="mt-10 grid gap-4 lg:grid-cols-3">
           {cards.map(({ icon: Icon, label, title, text }, i) => (
             <article
               key={label}
-              className={`card-soft relative overflow-hidden p-6 ${i === 1 ? "border-gold/40 bg-primary text-primary-foreground" : ""}`}
+              className={`relative overflow-hidden rounded-3xl border p-6 backdrop-blur-md transition duration-300 hover:-translate-y-0.5 ${
+                i === 1
+                  ? "border-gold/55 bg-gradient-to-br from-gold/20 via-white/[0.09] to-white/[0.04] shadow-[0_26px_65px_-30px_rgba(0,0,0,0.7)]"
+                  : "border-gold/22 bg-white/[0.05] hover:border-gold/40"
+              }`}
             >
               <span
                 className={`grid size-11 place-items-center rounded-2xl ${
-                  i === 1 ? "bg-white/15 text-gold" : "bg-primary/10 text-primary"
+                  i === 1 ? "bg-gold text-plum shadow-md" : "border border-gold/30 bg-white/10 text-gold"
                 }`}
               >
                 <Icon className="size-5" />
               </span>
-              <p className={`mt-4 text-[0.68rem] font-bold tracking-wider ${i === 1 ? "text-gold" : "text-primary/70"}`}>
+              <p className="mt-4 text-[0.68rem] font-bold tracking-wider text-gold">
                 {label}
               </p>
-              <h3 className={`mt-1 font-display text-lg font-bold leading-snug ${i === 1 ? "text-white" : "text-plum"}`}>
+              <h3 className="mt-1 font-display text-lg font-bold leading-snug text-white">
                 {title}
               </h3>
-              <p className={`mt-2.5 text-[0.82rem] leading-relaxed ${i === 1 ? "text-white/85" : "text-foreground/68"}`}>
+              <p className="mt-2.5 text-[0.82rem] leading-relaxed text-cream/80">
                 {text}
               </p>
             </article>
           ))}
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.map(s => (
-            <div key={s.label} className="rounded-2xl border border-gold/25 bg-white/80 px-4 py-4 text-center">
-              <p className="font-display text-2xl font-bold text-primary">{s.value}</p>
-              <p className="mt-1 text-[0.72rem] font-semibold text-muted-foreground">{s.label}</p>
+            <div key={s.label} className="rounded-2xl border border-gold/25 bg-white/[0.06] px-4 py-5 text-center backdrop-blur-sm">
+              <p className="font-display text-2xl font-bold text-gold sm:text-3xl">{s.value}</p>
+              <p className="mt-1 text-[0.72rem] font-semibold text-cream/75">{s.label}</p>
             </div>
           ))}
         </div>
@@ -882,16 +914,16 @@ function Mission() {
 
 function Steps() {
   return (
-    <section className="section-pad bg-white/55">
+    <section className="section-pad bg-[#FDFBF8]">
       <div className="container">
         <SectionHead eyebrow="بنشتغل إزاي" title="4 خطوات من الفكرة للحفلة" />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(({ icon: Icon, title, text }, i) => (
-            <div key={title} className="relative rounded-3xl border border-border/80 bg-white p-5 shadow-xs">
-              <span className="absolute -top-3 left-4 rounded-full bg-primary px-2.5 py-0.5 text-[0.64rem] font-bold text-primary-foreground">
+            <div key={title} className="relative rounded-3xl border border-gold/25 bg-white p-5 shadow-[0_14px_34px_-26px_rgba(44,22,48,0.4)] transition hover:-translate-y-0.5 hover:border-gold/55">
+              <span className="absolute -top-3 left-4 rounded-full border border-gold/40 bg-plum px-2.5 py-0.5 text-[0.64rem] font-bold text-gold shadow-xs">
                 0{i + 1}
               </span>
-              <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
+              <span className="grid size-10 place-items-center rounded-xl border border-gold/20 bg-primary/10 text-primary">
                 <Icon className="size-5" />
               </span>
               <h3 className="mt-3.5 text-sm font-bold text-plum">{title}</h3>
@@ -911,7 +943,7 @@ function Testimonials() {
         <SectionHead eyebrow="آراء العملاء" title="عائلات وعرايس احتفلوا معانا" />
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {testimonials.map(t => (
-            <figure key={t.name} className="card-soft p-6">
+            <figure key={t.name} className="card-soft border-gold/25 p-6">
               <Quote className="size-5 text-gold" />
               <blockquote className="mt-3 text-[0.86rem] leading-relaxed text-foreground/80">“{t.text}”</blockquote>
               <figcaption className="mt-4 flex items-center gap-2.5">
@@ -1010,7 +1042,7 @@ function Contact({ studioSummary }: { studioSummary: string }) {
       return;
     }
     const msg = [
-      "طلب حجز جديد — Land of Balloons 🎈",
+      "طلب حجز جديد — Land of Balloons",
       `الاسم: ${form.name}`,
       `الموبايل: ${form.phone}`,
       `نوع المناسبة: ${form.event}`,
@@ -1191,7 +1223,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function FloatingWhatsApp() {
   return (
     <a
-      href={waLink("مرحبًا Land of Balloons 👋 عايزة أستفسر عن تنظيم مناسبة.")}
+      href={waLink("مرحبًا Land of Balloons، عايزة أستفسر عن تنظيم مناسبة.")}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="تواصل على واتساب"
@@ -1215,7 +1247,7 @@ function MobileActionBar() {
           صمّمي ديكورك
         </a>
         <a
-          href={waLink("مرحبًا Land of Balloons 👋 عايزة أستفسر عن تنظيم مناسبة.")}
+          href={waLink("مرحبًا Land of Balloons، عايزة أستفسر عن تنظيم مناسبة.")}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2.5 text-xs font-bold text-white shadow-sm"

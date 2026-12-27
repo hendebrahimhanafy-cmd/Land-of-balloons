@@ -166,8 +166,28 @@
     backdrop-filter: blur(8px);
   }
 
+  .eyebrow-dark {
+    @apply inline-flex items-center gap-2 rounded-full border border-gold/35 bg-white/8 px-3.5 py-1.5 text-[0.7rem] font-semibold tracking-wide text-gold;
+    backdrop-filter: blur(8px);
+  }
+
   .section-pad {
     @apply py-16 sm:py-20 lg:py-24;
+  }
+
+  .band-plum {
+    position: relative;
+    background:
+      radial-gradient(58% 60% at 85% 12%, rgba(201, 164, 106, 0.14), transparent 68%),
+      radial-gradient(52% 55% at 12% 88%, rgba(142, 94, 147, 0.28), transparent 66%),
+      linear-gradient(155deg, #241129 0%, #301737 48%, #1b0c20 100%);
+    color: #fdf8f4;
+    border-top: 1px solid rgba(201, 164, 106, 0.28);
+    border-bottom: 1px solid rgba(201, 164, 106, 0.28);
+  }
+
+  .card-glass-dark {
+    @apply rounded-3xl border border-gold/25 bg-white/[0.06] shadow-[0_24px_60px_-34px_rgba(0,0,0,0.65)] backdrop-blur-md;
   }
 
   .card-soft {
@@ -184,6 +204,12 @@
 
   .gold-line {
     background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .gold-divider {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(90deg, transparent 0%, rgba(201, 164, 106, 0.55) 50%, transparent 100%);
   }
 
   .hero-glow {
